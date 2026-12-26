@@ -69,6 +69,7 @@
 | `src/39-human.js` | 人体着装、头盔、须发 |
 | `src/40-models.js` | 英雄与枪械模型、程序化动画 |
 | `src/50-fx.js` | 墨迹特效、墨龙、石墙、墨隼 |
+| `src/57-portraits.js` | 角色头像（由 `bake/bake_portraits.py` 生成） |
 | `src/58-sound-data.js` | 音效数据（由 `bake/bake_sounds.py` 生成） |
 | `src/60-audio.js` | 音效播放与配乐 |
 | `music/` | 五首配乐 |

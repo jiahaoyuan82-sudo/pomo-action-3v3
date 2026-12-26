@@ -369,5 +369,5 @@ function renderFrame() {
   pass(matComp, rtB); renderer.render(xrScene, camera); renderer.render(fxScene, camera);
   const b = matBlur.uniforms; b.tB.value = rtB.texture; b.uTh.value = .98; b.uD.value.set(2 / rtB1.width * .7, 0); pass(matBlur, rtB2); b.uTh.value = 0; b.tB.value = rtB2.texture; b.uD.value.set(0, 1.3 / rtB1.height); pass(matBlur, rtB1); b.tB.value = rtB1.texture; b.uD.value.set(1.6 / rtB1.width, 0); pass(matBlur, rtB2); b.tB.value = rtB2.texture; b.uD.value.set(0, 2.4 / rtB1.height); pass(matBlur, rtB1);
   const f = matFinal.uniforms, u = P.u; f.uAb.value = u.ab; f.uSpd.value = u.spd; f.uHurt.value = u.hurt; f.uDead.value = u.dead; f.uImp.value = u.imp; f.uInk.value = u.ink; f.uHeal.value = u.heal; f.uVeil.value = u.veil || 0; f.uWipe.value = u.wipe;
-  pass(matFinal, null);
+  pass(matFinal, null); VEIL.draw();
 }
