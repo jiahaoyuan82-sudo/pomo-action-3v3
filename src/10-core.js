@@ -25,7 +25,9 @@ const TEAM = [
 ];
 
 const store = { get(k, d) { try { const v = localStorage.getItem('pomo_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('pomo_' + k, JSON.stringify(v)); } catch (e) {} } };
-const CFG = Object.assign({ sens: 1, vol: .8, music: .5, fov: 78, quality: 'auto', diff: 1, shake: 1, hero: 0, ads: 'hold', track: 'auto', eg: '', gyro: 'ads', gsens: 1.2, tsens: 1, tads: .7, tsize: 1, talpha: .75, autof: true, assist: true, fire2: false, vib: true, lay: null, map: 0, mode: 0 }, store.get('cfg', {}));
+const CFG0 = store.get('cfg', {}); if (!(CFG0.dv >= 2)) { // 初始值换过一次：没有自己改过的旧存档跟着换
+  CFG0.dv = 2; CFG0.music = .1; if (CFG0.sens === 1) CFG0.sens = .9; if (CFG0.ads === 'hold') CFG0.ads = 'toggle'; }
+const CFG = Object.assign({ dv: 2, sens: .9, vol: .8, music: .1, fov: 78, quality: 'auto', diff: 1, shake: 1, hero: 0, ads: 'toggle', track: 'auto', eg: '', gyro: 'ads', gsens: 1.2, tsens: 1, tads: .7, tsize: 1, talpha: .75, autof: true, assist: true, fire2: false, vib: true, lay: null, map: 0, mode: 0 }, CFG0);
 const saveCfg = () => store.set('cfg', CFG);
 // Edge 的“鼠标手势”把按住右键拖动当成关闭标签页 / 后退；网页无权关掉它，所以在设置里放了关闭步骤，也可改用中键
 const EDGE = /Edg\//.test(navigator.userAgent) && !matchMedia('(pointer:coarse)').matches;
