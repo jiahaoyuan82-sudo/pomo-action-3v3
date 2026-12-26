@@ -3,7 +3,9 @@
 水墨加美漫风格的网页第一人称射击游戏。你带两名 AI 队友，对阵三名 AI 对手，先取 25 杀获胜，一局最长 7 分钟。单机游玩，不支持真人联机。
 
 ![选人界面](docs/menu.jpg)
-![战斗画面](docs/bomb.jpg)
+![渡鸦：泼墨](docs/bomb.jpg)
+![渡鸦：紫羽红点镜](docs/sight.jpg)
+![飞廉：回风](docs/gust.jpg)
 ![地图全景](docs/map.jpg)
 
 ## 运行
@@ -18,7 +20,8 @@
 |---|---|
 | WASD | 移动 |
 | Shift / 空格 | 疾跑 / 跳跃 |
-| 左键 / 右键 | 开火 / 瞄准 |
+| 左键 | 开火 |
+| 右键或 F | 瞄准 |
 | Q / E | 技能 |
 | R | 换弹 |
 | Tab | 战绩 |
@@ -26,13 +29,18 @@
 
 手机上有触屏按键，建议横屏。
 
+用 Edge 时，浏览器的“鼠标手势”会把按住右键拖动当成后退。游戏在 Edge 上默认改为“点一下右键切换开镜”，也可以在 `edge://settings/appearance/browserBehavior/mouseGestures` 里关闭手势，再到游戏设置中改回“按住右键”。
+
 ## 英雄
 
 | 英雄 | 武器 | Q | E |
 |---|---|---|---|
 | 渡鸦 | 连发火铳 | 墨遁：冲刺，2 次充能 | 泼墨：墨弹爆炸并减速 |
-| 银隼 | 狙击长铳 | 壁垒：升起石墙 7 秒 | 隼视：透视敌人 |
+| 银隼 | 狙击长铳 | 壁垒：升起石墙 7 秒 | 隼视：标记敌人 8 秒 |
 | 赤龙 | 霰弹铳 | 圣辉：范围治疗 6 秒 | 龙啸：墨龙穿墙冲撞 |
+| 飞廉 | 三连机弩 | 扶摇：腾空滑翔 | 回风：旋风聚拢敌人 |
+
+“飞廉”是《楚辞·离骚》中的风神；“扶摇”出自《庄子·逍遥游》，“回风”取自《楚辞·九章·悲回风》。
 
 ## 代码结构
 
@@ -44,9 +52,12 @@
 | `src/10-core.js` | 数学工具、噪声贴图、几何拼装 |
 | `src/20-gfx.js` | 渲染管线与着色器 |
 | `src/30-map.js` | 地图、碰撞、寻路 |
+| `src/38-human-data.js` | 人体网格数据（由 `bake/bake_human.py` 生成） |
+| `src/39-human.js` | 人体着装、头盔、须发 |
 | `src/40-models.js` | 英雄与枪械模型、程序化动画 |
 | `src/50-fx.js` | 墨迹特效、墨龙、石墙、墨隼 |
-| `src/60-audio.js` | 合成音效与配乐 |
+| `src/58-sound-data.js` | 音效数据（由 `bake/bake_sounds.py` 生成） |
+| `src/60-audio.js` | 音效播放与配乐 |
 | `src/70-game.js` | 对局规则、武器、技能、AI、镜头 |
 | `src/80-ui.js` | 界面与输入 |
 | `src/85-main.js` | 启动、选人舞台、主循环 |
@@ -66,7 +77,16 @@ python3 fonts.py
 bash build.sh
 ```
 
+重新生成人体或音效数据时，先准备原始素材并设置路径：
+
+```bash
+MAKEHUMAN_DATA=makehuman/makehuman/data python3 bake/bake_human.py
+SOUND_DIR=node_modules/game-sound-effects/public/sounds python3 bake/bake_sounds.py
+```
+
 ## 第三方资源
 
 - [three.js](https://github.com/mrdoob/three.js) 0.170.0，MIT 许可
 - 字体 Ma Shan Zheng（马善政毛笔楷书）与 Bangers，SIL Open Font License 1.1
+- 人体基础网格与体型数据：[MakeHuman](https://github.com/makehumancommunity/makehuman)，CC0 1.0
+- 音效素材：npm 包 [game-sound-effects](https://www.npmjs.com/package/game-sound-effects)（来自 Kenney、OpenGameArt、FSD50K），CC0 1.0，已混音处理

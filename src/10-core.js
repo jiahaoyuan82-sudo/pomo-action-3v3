@@ -25,7 +25,7 @@ const TEAM = [
 ];
 
 const store = { get(k, d) { try { const v = localStorage.getItem('pomo_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('pomo_' + k, JSON.stringify(v)); } catch (e) {} } };
-const CFG = Object.assign({ sens: 1, vol: .8, music: .5, fov: 78, quality: 'auto', diff: 1, shake: 1, hero: 0 }, store.get('cfg', {}));
+const CFG = Object.assign({ sens: 1, vol: .8, music: .5, fov: 78, quality: 'auto', diff: 1, shake: 1, hero: 0, ads: /Edg\//.test(navigator.userAgent) ? 'toggle' : 'hold' }, store.get('cfg', {}));
 const saveCfg = () => store.set('cfg', CFG);
 const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;

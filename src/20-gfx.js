@@ -67,7 +67,7 @@ uniform sampler2D tShS,tShD,tSign; uniform mat4 uShM; uniform vec3 uSun;
 in vec3 vW; in vec3 vNw; in vec3 vCol; in vec4 vM; in vec3 vO; flat in float vMt;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
 #ifdef CHAR
-uniform vec3 uTeam; uniform float uFlash,uDis,uId,uShield;
+uniform vec3 uTeam,uEye,uMo,uLip,uIris,uBrow,uFt; uniform float uFlash,uDis,uId,uShield;
 #endif
 #ifdef VM
 uniform float uVS; uniform vec3 uTeam;
@@ -133,6 +133,20 @@ void main(){
     c=uTeam*(.74+.42*N(vec2(P.x+P.z,P.y*.3)*.2).r); add=(N(vec2(P.x*1.3,P.y*.12)*.4).g-.5)*.5;
     #endif
   } else if(m==16){ vec4 s=texture(tSign,vM.zw); if(s.a<.42) discard; c=s.rgb/max(s.a,.01); }
+  #ifdef CHAR
+  else if(m==11){ // 皮肤与五官：直接在绑定姿态坐标里“画”上去，近看也锐利
+    float ax=abs(vO.x), dy=vO.y-uEye.y; bool fr0=vO.z<uEye.z+.034; float bl=smoothstep(.030,.004,length(vec2(ax-.043,(dy+.033)*1.2))); c=mix(c,c*vec3(1.05,.74,.70),bl*(uFt.z<.5?.55:.32)); c*=.95+.09*N(vO.xy*3.+vO.z).g;
+    c=mix(c,c*vec3(.80,.66,.62),smoothstep(.020,.006,length(vec2(ax-.031,dy*1.35)))*.38);
+    if(fr0){ float px=max(fwidth(vO.x),fwidth(vO.y))*.8+.0001;
+      float t=clamp((ax-.011)/.046,0.,1.); float by=.0215+.0062*sin(t*2.5)-uFt.y*.030*(1.-t)*.6+(uFt.z<.5?.0015:0.); float bw=uFt.x*(1.-.65*t*t)*smoothstep(-.02,.06,t); float bd=abs(dy-by)-bw; float hr=N(vec2(vO.x*22.+dy*30.,dy*9.)).b; c=mix(c,uBrow,smoothstep(px,-px,bd+(hr-.5)*.0016)*step(.0095,ax)*step(ax,.0585)*.93);
+      vec2 e=vec2((ax-uEye.x)/.0185,(dy-.001)/.0100); float el=abs(length(e)-1.)*.0095; c=mix(c,vec3(.10,.06,.07),smoothstep(.0021+px,.0006,el)*smoothstep(-.35,.25,e.y)*.9);
+      float mx=vO.x/uMo.x, my=vO.y-uMo.y, q=max(0.,1.-mx*mx); float up=.0072*pow(q,.7)*(1.-.22*exp(-mx*mx*18.)), lo=-.0088*pow(q,.75); float inl=smoothstep(px,-px,max(my-up,lo-my)); c=mix(c,uLip*(my>.0?.86:1.08),inl*(uFt.z<.5?.92:.55)); c=mix(c,vec3(.20,.08,.08),smoothstep(.0011+px,.0002,abs(my+.0006-.0012*mx*mx))*step(abs(mx),1.05)*.85);
+      if(uFt.z<.5){ float tr=max(abs(vO.x-uEye.x)-.0022*(1.-clamp((-dy-.013)/.022,0.,1.)),max(-(-dy-.013),(-dy-.035))); c=mix(c,vec3(.45,.24,.72),smoothstep(px,-px,tr)); }
+      if(uFt.z>2.5){ float s1=abs(dy+.026+(ax-.03)*.22)-.0016, s2=abs(dy+.0335+(ax-.03)*.22)-.0013; float m2=smoothstep(px,-px,max(min(s1,s2),abs(ax-.044)-.015)); c=mix(c,vec3(.36,.78,.26),m2*.92); float dt=smoothstep(px,-px,max(ax-.0022,abs(dy-.045)-.012)); c=mix(c,vec3(.36,.78,.26),dt*.92); }
+      if(uFt.z>1.5&&uFt.z<2.5){ float sc=abs(vO.x+uEye.x+.004+dy*.28)-.0016; c=mix(c,vec3(.55,.20,.16),smoothstep(px,-px,max(sc,abs(dy-.002)-.036))*.9); }
+    } }
+  else if(m==17){ vec2 e=vec2(abs(vO.x)-uEye.x+.0004,vO.y-uEye.y); float d=length(e), px=fwidth(d)+.0001; c=vec3(.96,.94,.90)*(1.-.35*smoothstep(-.001,.008,e.y)); c=mix(c,uIris*(.55+.8*smoothstep(.0072,.002,d)-.25*smoothstep(.0,.005,e.y)),smoothstep(px,-px,d-.0074)); c=mix(c,uIris*.25,smoothstep(.0012+px,.0004,abs(d-.0072))); c=mix(c,vec3(.03),smoothstep(px,-px,d-.0032)); c=mix(c,vec3(1.),smoothstep(px,-px,length(vec2(vO.x-sign(vO.x)*uEye.x,e.y)-vec2(-.0022,.0028))-.0016)); if(vO.z>uEye.z-.004) c*=.7; add=.25; }
+  #endif
   else if(m==15){ float g=N(vec2(P.x+P.z,P.y*.6)*.55).b; c*=.72+.5*g; add=(g-.5)*.5; }
   if(dot(n,V)<-.12&&m!=5&&m!=2) n=-n;
   float ndl=dot(n,uSun), sh;
@@ -145,20 +159,29 @@ void main(){
   float form=.5+.5*dot(n,normalize(vec3(-.3,.75,.45)));
   float L=mix(.10+.32*form,.56+.40*clamp(ndl,0.,1.),lit)+add*mix(.5,1.,lit);
   #ifdef CHAR
-  float fr=pow(1.-clamp(dot(normalize(vNw),V),0.,1.),2.6); fr=smoothstep(.34,.6,fr)*(m==14||m==16?.0:.75);
+  float fr=pow(1.-clamp(dot(normalize(vNw),V),0.,1.),2.6); fr=smoothstep(.34,.6,fr)*(m==14||m==16||m==11||m==17?.0:.6);
   c=mix(c,uTeam*1.05,fr*.62); glow=max(glow,fr*.35); L=max(L,fr*.7);
   c=mix(c,vec3(1.,.97,.90),uFlash*.85); L=max(L,uFlash); glow=max(glow,uFlash*.5);
   c=mix(c,uTeam*1.3+.2,uShield*(.35+.35*sin(vW.y*22.-uT*9.))); id=uId+vM.y*.028;
   if(uDis>0.){ float d=N(vO.xy*.55+vO.z*.4).r*.75+vO.y*.12; float e=d-uDis*1.15; if(e<0.) discard; if(e<.09){c=vec3(.05);L=.3;glow=0.;} }
   #endif
+  #ifdef GROW
+  { float v=N(vec2(vO.x*.35,vO.y*.16-uT*.10)).r, w2=N(vec2(vO.x*.8+3.,vO.y*.5)).a; float vein=smoothstep(.030,.0,abs(v-.5))+smoothstep(.02,.0,abs(w2-.60))*.7; float foot=smoothstep(1.5,-.1,vO.y+(v-.5)*1.4); c=mix(c,vec3(.05,.20,.36),foot*.75); c=mix(c,uWc,clamp(vein,0.,1.)*.85); glow=max(glow,clamp(vein,0.,1.)*.55); float ed=smoothstep(.12,.0,abs(vO.y-uGrow*3.6+.1)); c=mix(c,uWc,ed); glow=max(glow,ed); }
+  #endif
+  #ifdef FALC
+  { float v=N(vO.xz*.7).r; c=mix(vec3(.05,.13,.24),vec3(.30,.74,1.),smoothstep(.42,.62,v+abs(vO.x)*.16)); glow=.35; }
+  #endif
   #ifdef DRAGON
-  float fr=pow(1.-clamp(abs(dot(normalize(vNw),V)),0.,1.),2.); fr=smoothstep(.40,.72,fr)*(m==10||m==15?0.:1.); c=mix(c,uTeamD,fr*.9); glow=max(glow,fr*.45);
+  float fr=pow(1.-clamp(abs(dot(normalize(vNw),V)),0.,1.),2.); fr=smoothstep(.40,.72,fr)*(m==10||m==15?0.:1.); c=mix(c,uTeamD,fr*.9); glow=max(glow,fr*.55); { float em=N(vec2(vO.x*.5+vO.y*.4,vO.z*.22-uT*.35)).a; float cr=smoothstep(.70,.90,em)*(m==2?1.:.35); c=mix(c,vec3(1.,.55,.12),cr); glow=max(glow,cr*.9); }
   float dd=N(vO.xy*.4+vO.z*.13).r; if(dd<uDd*1.1) discard;
   #endif
   oC=vec4(c,clamp(L,0.,1.)); oN=vec4(oct(normalize(mat3(viewMatrix)*n)),id,clamp(glow,0.,1.));
 }`.replace('void main(){', `
 #ifdef DRAGON
 uniform vec3 uTeamD; uniform float uDd;
+#endif
+#ifdef GROW
+uniform vec3 uWc; uniform float uGrow;
 #endif
 void main(){`);
 function gMat(defs = {}, u = {}) {
