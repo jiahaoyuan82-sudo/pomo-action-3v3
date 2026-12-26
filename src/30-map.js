@@ -22,8 +22,8 @@ const GROUND = { c: 1, s: 0, ground: true };
 const losClear = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, l = Math.hypot(dx, dy, dz); return rayWorld(a.x, a.y, a.z, dx / l, dy / l, dz / l, l) >= l - .01; };
 
 const AX = 42, AZ = 30, RY = 3.6; // 场地半长宽
-let MAPI = 0; const POND = [[9, -20.5, -10.5], [24, 13, 18]]; // 每张图的水面：[半长, z0, z1]
-const inPond = (x, z) => { const p = POND[MAPI]; return Math.abs(x) < p[0] && z > p[1] && z < p[2]; };
+let MAPI = 0; const POND = [[[-9, 9, -20.5, -10.5]], [[-24, 24, 13, 18], [12.6, 20.4, 2.7, 6.7], [-20.4, -12.6, 2.7, 6.7]]]; // 每张图的水面：[x0, x1, z0, z1]
+const inPond = (x, z) => { for (const p of POND[MAPI]) if (x > p[0] && x < p[1] && z > p[2] && z < p[3]) return true; return false; };
 const groundAt = (x, z) => inPond(x, z) ? -.55 : 0;
 
 // ───────────────────────── 场景搭建 ─────────────────────────
