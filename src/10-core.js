@@ -25,8 +25,10 @@ const TEAM = [
 ];
 
 const store = { get(k, d) { try { const v = localStorage.getItem('pomo_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('pomo_' + k, JSON.stringify(v)); } catch (e) {} } };
-const CFG = Object.assign({ sens: 1, vol: .8, music: .5, fov: 78, quality: 'auto', diff: 1, shake: 1, hero: 0, ads: /Edg\//.test(navigator.userAgent) ? 'toggle' : 'hold' }, store.get('cfg', {}));
+const CFG = Object.assign({ sens: 1, vol: .8, music: .5, fov: 78, quality: 'auto', diff: 1, shake: 1, hero: 0, ads: 'hold', track: 'auto', eg: '' }, store.get('cfg', {}));
 const saveCfg = () => store.set('cfg', CFG);
+// Edge 的“鼠标手势”把按住右键拖动当成关闭标签页 / 后退；网页无权关掉它，所以第一次开战前引导玩家关闭，或改用中键
+const EDGE = /Edg\//.test(navigator.userAgent) && !matchMedia('(pointer:coarse)').matches, edgeAsk = () => EDGE && !CFG.eg;
 const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;
 

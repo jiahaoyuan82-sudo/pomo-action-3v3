@@ -21,15 +21,18 @@
 | WASD | 移动 |
 | Shift / 空格 | 疾跑 / 跳跃 |
 | 左键 | 开火 |
-| 右键或 F | 瞄准 |
+| 右键、中键或 F | 瞄准 |
 | Q / E | 技能 |
 | R | 换弹 |
 | Tab | 战绩 |
+| M | 换一首配乐 |
 | Esc | 暂停 |
 
-手机上有触屏按键，建议横屏。
+手机上有触屏按键，画面固定横屏；竖着拿时会自动旋转 90 度。
 
-用 Edge 时，浏览器的“鼠标手势”会把按住右键拖动当成后退。游戏在 Edge 上默认改为“点一下右键切换开镜”，也可以在 `edge://settings/appearance/browserBehavior/mouseGestures` 里关闭手势，再到游戏设置中改回“按住右键”。
+对局每两秒保存一次。误关页面后重新打开，可以在选人页点“继续上局”。
+
+用 Edge 时，浏览器的“鼠标手势”会把按住右键拖动当成关闭标签页或后退，网页无权关闭它。第一次开战前，游戏会引导你到 `edge://settings/appearance/browserBehavior/mouseGestures` 关掉手势，或改用中键瞄准。
 
 ## 英雄
 
@@ -40,7 +43,13 @@
 | 赤龙 | 霰弹铳 | 圣辉：范围治疗 6 秒 | 龙啸：墨龙穿墙冲撞 |
 | 飞廉 | 三连机弩 | 扶摇：腾空滑翔 | 回风：旋风聚拢敌人 |
 
-“飞廉”是《楚辞·离骚》中的风神；“扶摇”出自《庄子·逍遥游》，“回风”取自《楚辞·九章·悲回风》。
+名字的出处：
+
+- 渡鸦：「一日方至，一日方出，皆载于乌」，《山海经·大荒东经》
+- 银隼：「鴥彼飞隼，其飞戾天」，《诗经·小雅·采芑》
+- 赤龙：「以丙丁杀赤龙于南方」，《墨子·贵义》
+- 飞廉：「前望舒使先驱兮，后飞廉使奔属」，《楚辞·离骚》
+- 扶摇出自《庄子·逍遥游》，回风取自《楚辞·九章·悲回风》
 
 ## 代码结构
 
@@ -58,6 +67,7 @@
 | `src/50-fx.js` | 墨迹特效、墨龙、石墙、墨隼 |
 | `src/58-sound-data.js` | 音效数据（由 `bake/bake_sounds.py` 生成） |
 | `src/60-audio.js` | 音效播放与配乐 |
+| `music/` | 五首配乐 |
 | `src/70-game.js` | 对局规则、武器、技能、AI、镜头 |
 | `src/80-ui.js` | 界面与输入 |
 | `src/85-main.js` | 启动、选人舞台、主循环 |
@@ -90,3 +100,7 @@ SOUND_DIR=node_modules/game-sound-effects/public/sounds python3 bake/bake_sounds
 - 字体 Ma Shan Zheng（马善政毛笔楷书）与 Bangers，SIL Open Font License 1.1
 - 人体基础网格与体型数据：[MakeHuman](https://github.com/makehumancommunity/makehuman)，CC0 1.0
 - 音效素材：npm 包 [game-sound-effects](https://www.npmjs.com/package/game-sound-effects)（来自 Kenney、OpenGameArt、FSD50K），CC0 1.0，已混音处理
+- 配乐，取自 FreePD 曲库的镜像 [0lhi/FreePD](https://github.com/0lhi/FreePD)，CC0 1.0，已统一响度并压缩：
+  - Rulers of Our Lands、Black Knight：Rafael Krux
+  - Bonfire、Blacksmith：Alexander Nakarada
+  - Honor Bound：Bryan Teoh

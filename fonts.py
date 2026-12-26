@@ -2,7 +2,7 @@ import re,base64,io,glob
 from fontTools.ttLib import TTFont
 from fontTools import subset
 from fontTools.merge import Merger
-src=''.join(open(f,encoding='utf8').read() for f in sorted(glob.glob('src/*')))
+src=''.join(open(f,encoding='utf8').read() for f in sorted(glob.glob('src/*')+['shell.html']))
 chars=set(c for c in src if '\u3000'<=c<='\u9fff' or c in '！？·，。：')
 D='node_modules/@fontsource/ma-shan-zheng/files/'
 out=[];left=set(chars)
