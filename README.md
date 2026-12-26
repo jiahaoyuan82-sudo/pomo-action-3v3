@@ -11,7 +11,7 @@
 
 ## 运行
 
-用新版 Chrome、Edge 或 Safari 直接打开 `index.html`。需要联网，因为渲染库 three.js 从公共 CDN 载入。
+用新版 Chrome、Edge 或 Safari 打开网站即可。渲染库 three.js 已放在 `lib/`；若直接双击本地 `index.html`，会改用外网 CDN 加载，需要联网。
 
 如果画面卡顿，先确认浏览器开启了硬件加速，再到游戏设置里把画质改为“流畅”。
 
