@@ -117,3 +117,13 @@ SOUND_DIR=node_modules/game-sound-effects/public/sounds python3 bake/bake_sounds
   - Rulers of Our Lands、Black Knight：Rafael Krux
   - Bonfire、Blacksmith：Alexander Nakarada
   - Honor Bound：Bryan Teoh
+
+## 复活规则
+
+- 每队 9 处复活点，按离敌人的距离、敌人能否看见、最近阵亡位置和队友位置打分挑选。
+- 复活后护体 3 秒（开火即解除）；复活不久又阵亡，下一次护体最多延长到 5 秒，位置也更远。
+- 全队阵亡时一起复活；电脑角色不追进对方大本营。
+
+## 渲染库
+
+three.js 0.170.0（MIT）放在 `lib/`，优先从本站加载，失败时才改用外网 CDN。
