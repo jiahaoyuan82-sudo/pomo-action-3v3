@@ -15,7 +15,7 @@ function tick(now) {
 }
 function frame(dt) {
   const paused = M.state === 'pause'; if (!paused) G.uT.value += dt; for (const b of birds) { const t = G.uT.value * .07 + b.a; b.m.position.set(Math.cos(t) * b.r, b.h + Math.sin(t * 3) * 2, Math.sin(t) * b.r); b.m.rotation.y = -t; }
-  if (M.state === 'play') { if (INPUT.free && INPUT.edge) look(INPUT.edge * dt * 620, 0); touchAim(); const n = dt > .026 ? 2 : 1; for (let i = 0; i < n && M.state === 'play'; i++) stepGame(dt / n); if (M.me && M.state === 'play') { camera.updateMatrixWorld(); UI.frame(dt); } } else if (M.state === 'menu') { MENU.step(dt); P.u.dead = 0; } else if (M.state === 'end') { for (const f of M.F) f.body.update(Object.assign(f, { vx: 0, vz: 0 }), dt); FXp.update(dt); FXd.update(dt); FXw.update(dt); P.u.dead = damp(P.u.dead, .85, 3, dt); }
+  if (M.state === 'play') { if (INPUT.free && INPUT.edge) look(INPUT.edge * dt * 620, 0); touchAim(); const n = dt > .026 ? 2 : 1; for (let i = 0; i < n && M.state === 'play'; i++) stepGame(dt / n); if (M.me && M.state === 'play') { camera.updateMatrixWorld(); UI.frame(dt); } } else if (M.state === 'menu') { MENU.step(dt); P.u.dead = 0; } else if (M.state === 'end') { for (const f of M.F) f.body.update(Object.assign(f, { vx: 0, vz: 0 }), dt); FXp.update(dt); FXd.update(dt); FXw.update(dt); P.u.dead = damp(P.u.dead, .85, 3, dt); P.u.veil = damp(P.u.veil || 0, 0, 5, dt); }
   vmProjection(); renderer.info.reset(); renderFrame();
 }
 const prog = (v, t) => { $('lb').style.transform = `scaleX(${v})`; $('lt').textContent = t; return new Promise(r => setTimeout(r, 16)); };
