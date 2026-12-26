@@ -22,7 +22,8 @@ const GROUND = { c: 1, s: 0, ground: true };
 const losClear = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, l = Math.hypot(dx, dy, dz); return rayWorld(a.x, a.y, a.z, dx / l, dy / l, dz / l, l) >= l - .01; };
 
 const AX = 42, AZ = 30, RY = 3.6; // 场地半长宽
-const inPond = (x, z) => Math.abs(x) < 9 && z > -20.5 && z < -10.5;
+let MAPI = 0; const POND = [[9, -20.5, -10.5], [24, 13, 18]]; // 每张图的水面：[半长, z0, z1]
+const inPond = (x, z) => { const p = POND[MAPI]; return Math.abs(x) < p[0] && z > p[1] && z < p[2]; };
 const groundAt = (x, z) => inPond(x, z) ? -.55 : 0;
 
 // ───────────────────────── 场景搭建 ─────────────────────────
@@ -110,6 +111,9 @@ function makeSigns() {
   // 玫瑰窗
   at(960, 1040, 900, () => { x.fillStyle = '#1a1e24'; x.beginPath(); x.arc(0, 0, 98, 0, TAU); x.fill(); const cs = ['#c23a24', '#2c7d86', '#e0a63c', '#3f5f94']; for (let i = 0; i < 12; i++) { x.save(); x.rotate(i / 12 * TAU); x.fillStyle = cs[i % 4]; x.fill(P('M0-26L9-60C9-72-9-72-9-60Z')); x.fillStyle = cs[(i + 1) % 4]; x.beginPath(); x.arc(0, -82, 9.5, 0, TAU); x.fill(); x.rotate(TAU / 24); x.fillStyle = cs[(i + 2) % 4]; x.beginPath(); x.arc(0, -70, 5.5, 0, TAU); x.fill(); x.restore(); } for (let i = 0; i < 6; i++) { x.save(); x.rotate(i / 6 * TAU); x.fillStyle = cs[i % 2 ? 2 : 0]; x.beginPath(); x.arc(0, -13, 6.4, 0, TAU); x.fill(); x.restore(); } x.fillStyle = '#f2ead6'; x.beginPath(); x.arc(0, 0, 5, 0, TAU); x.fill(); }); uv('rose', 960, 1040, 900, 900);
   at(0, 1360, 660, () => { x.fillStyle = '#1a1e24'; x.fill(P('M-46 98L-46-40C-46-72-20-90 0-98C20-90 46-72 46-40L46 98Z')); const cs = ['#2c7d86', '#c23a24', '#e0a63c', '#3f5f94']; for (const q of [-1, 1]) for (let i = 0; i < 6; i++) { x.fillStyle = cs[(i + (q > 0 ? 2 : 0)) % 4]; x.fillRect(q > 0 ? 3 : -39, -30 + i * 21, 36, 18); } x.fillStyle = '#e0a63c'; x.beginPath(); x.arc(0, -58, 17, 0, TAU); x.fill(); x.fillStyle = '#c23a24'; x.beginPath(); x.arc(0, -58, 8, 0, TAU); x.fill(); }); uv('lancet', 178, 1360, 304, 660);
+  // 中式匾额与墙上大字
+  ['长安', '朱雀', '青龙', '玄武'].forEach((t, i) => { const a = 930 + i * 278, b = 10; x.fillStyle = '#d9a032'; x.fillRect(a, b, 264, 150); x.fillStyle = '#1b2f52'; x.fillRect(a + 13, b + 13, 238, 124); x.fillStyle = '#f0c050'; x.font = '112px "Ma Shan Zheng"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a + 132, b + 80); uv('n' + i, a, b, 264, 150); });
+  ['墨', '侠', '武', '义', '钟', '鼓'].forEach((t, i) => { const a = 926 + i * 186, b = 190; x.fillStyle = i < 4 ? '#1c1f25' : '#f0c050'; x.font = '178px "Ma Shan Zheng"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a + 90, b + 98); if (i < 4) dry(a, b, 176, 26); uv('g' + i, a, b, 180, 190); });
   signTex = new THREE.CanvasTexture(cv); signTex.colorSpace = THREE.NoColorSpace; signTex.anisotropy = 8; signTex.minFilter = THREE.LinearMipmapLinearFilter; G.tSign.value = signTex;
 }
 function sign(k, x, y, z, w, h, ry) { const u = signUV[k], cr = Math.cos(ry), sr = Math.sin(ry), s = W.count, c = [1, 1, 1]; for (const [a, b, p, q] of [[-1, 1, u[0], u[1]], [1, 1, u[2], u[1]], [-1, -1, u[0], u[3]], [1, -1, u[2], u[3]]]) W.vert(x + a * w / 2 * cr, y + b * h / 2, z - a * w / 2 * sr, sr, 0, cr, c, 16, .5, p, q); W.i.push(s, s + 2, s + 1, s + 1, s + 2, s + 3); }
@@ -118,7 +122,6 @@ function pillar(x, y, z, r, h, c = 0xd8d2c2) { // 带凹槽的石柱 + 叶饰柱
 function stairs(x, z, dx, dz, w, H, n, dep) { for (let i = 0; i < n; i++) { const h = H * (n - i) / (n + 1), cx = x + dx * (i + .5) * dep, cz = z + dz * (i + .5) * dep, sx = dx ? dep : w, sz = dx ? w : dep; box(W, cx, h / 2, cz, sx + .02, h, sz, COL.stone, MAT.stone, { ch: .03 }); addCol(cx, cz, sx / 2, sz / 2, 0, h, { walk: 1 }); } const L = n * dep; for (const s of [-1, 1]) { const px = x + dx * L / 2 + (dx ? 0 : s * (w / 2 + .16)), pz = z + dz * L / 2 + (dx ? s * (w / 2 + .16) : 0); box(W, px, H * .30, pz, dx ? L : .3, H * .6, dx ? .3 : L, COL.stoneD, MAT.stone); } }
 
 function buildMap() {
-  makeSigns();
   // 地面
   const g = new THREE.PlaneGeometry(1, 1), F = (x0, x1, z0, z1, y = 0, m = MAT.pave, c = 0xcfcab9) => W.geo(g, TR((x0 + x1) / 2, y, (z0 + z1) / 2, -Math.PI / 2, 0, 0, x1 - x0, z1 - z0, 1), c, m, { id: .2 });
   F(-AX, AX, -10.5, AZ); F(-AX, -9, -AZ, -10.5); F(9, AX, -AZ, -10.5); F(-9, 9, -AZ, -20.5);
@@ -221,6 +224,9 @@ function outside() {
   { // 远处的山巅古堡
     const cx = 54, cz = -86; for (const [dx, dz, r, h, c] of [[0, 0, 3.6, 27, 7], [-6.5, 2, 2.5, 19, 5.4], [6.2, 1, 2.7, 22, 5.8], [-11.5, 5, 2.1, 13, 4.4], [11.5, 5, 2.2, 15, 4.8], [2.6, 6, 1.8, 17, 4]]) tower(Wfar, cx + dx, cz + dz, r, h, { cone: c, c: 0x3b5a68, flag: dx === 0 ? 0xc5341f : 0 }); for (const [x0, z0, x1, z1, h] of [[-11.5, 6, 11.5, 6, 9], [-6.5, 3, 6.5, 3, 15]]) { box(Wfar, cx + (x0 + x1) / 2, h / 2, cz + z0, x1 - x0, h, 1.6, COL.wall, MAT.plaster); wallCap(Wfar, cx + x0, cz + z0, cx + x1, cz + z1, h); } }
   { const cx = -70, cz = 74; for (const [dx, dz, r, h, c] of [[0, 0, 3.2, 24, 6], [5, -3, 2.3, 17, 5], [-4, -4, 2, 13, 4.4]]) tower(Wfar, cx + dx, cz + dz, r, h, { cone: c, c: 0x3b5a68 }); }
+  peaks();
+}
+function peaks() {
   const pk = (x, z, r, h, seed) => { // 孤峰：主峰 + 侧峰，岩面有竖向沟壑
     const one = (cx, cz, R, H, sd) => { const rings = [], n3 = (q, t) => .20 * Math.sin(q * 2 + sd + t * 2.5) + .13 * Math.sin(q * 5 + sd * 3 - t * 3) + .085 * Math.sin(q * 11 + sd * 5 + t * 5) + .05 * Math.sin(q * 19 - sd * 2 + t * 13); for (let i = 0; i <= 34; i++) { const t = i / 34, prof = lerp(1.32, .50, Math.pow(t, .62)) * Math.pow(1 - Math.pow(t, 5), .6) * (1 + .07 * Math.sin(t * 23 + sd) + .05 * Math.sin(t * 41 + sd * 2)); rings.push({ rx: R * prof, rz: R * prof, F: (a, b) => { const q = Math.atan2(b, a), k = 1 + n3(q, t) * (1.15 - t * .3); return new V3(cx + a * k + Math.sin(t * 3 + sd) * R * .22 * t, -2 + H * t + H * .045 * Math.sin(q * 3 + sd) * t, cz + b * k); } }); } loft(Wfar, rings, 44, { c: 0x6f8d8c, m: MAT.peak }); const tx = cx + Math.sin(3 + sd) * R * .22; for (let i = 0; i < 7; i++) { const a = srand(TAU), rr = srand(R * .42), t = srand(.78, .97); canopy(Wfar, tx + Math.cos(a) * rr, -2 + H * t, cz + Math.sin(a) * rr, srand(.9, 2.0), srand(.5, 1.1), srand(.9, 2.0), 0x2f5c4c, .3); } };
     one(x, z, r, h, seed); const a = seed * 2.4; one(x + Math.cos(a) * r * 1.1, z + Math.sin(a) * r * 1.1, r * .68, h * .62, seed + 5); one(x - Math.cos(a + .8) * r * 1.0, z - Math.sin(a + .8) * r * 1.0, r * .5, h * .42, seed + 9); };

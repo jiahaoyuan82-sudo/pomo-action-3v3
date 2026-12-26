@@ -25,7 +25,7 @@ const TEAM = [
 ];
 
 const store = { get(k, d) { try { const v = localStorage.getItem('pomo_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('pomo_' + k, JSON.stringify(v)); } catch (e) {} } };
-const CFG = Object.assign({ sens: 1, vol: .8, music: .5, fov: 78, quality: 'auto', diff: 1, shake: 1, hero: 0, ads: 'hold', track: 'auto', eg: '', gyro: 'ads', gsens: 1.2, tsens: 1, tads: .7, tsize: 1, talpha: .75, autof: true, assist: true, fire2: false, vib: true, lay: null }, store.get('cfg', {}));
+const CFG = Object.assign({ sens: 1, vol: .8, music: .5, fov: 78, quality: 'auto', diff: 1, shake: 1, hero: 0, ads: 'hold', track: 'auto', eg: '', gyro: 'ads', gsens: 1.2, tsens: 1, tads: .7, tsize: 1, talpha: .75, autof: true, assist: true, fire2: false, vib: true, lay: null, map: 0, mode: 0 }, store.get('cfg', {}));
 const saveCfg = () => store.set('cfg', CFG);
 // Edge 的“鼠标手势”把按住右键拖动当成关闭标签页 / 后退；网页无权关掉它，所以在设置里放了关闭步骤，也可改用中键
 const EDGE = /Edg\//.test(navigator.userAgent) && !matchMedia('(pointer:coarse)').matches;
@@ -69,6 +69,7 @@ let _oid = 0;
 const nextId = () => { _oid = (_oid + 37) % 211; return (_oid + 4) / 255; };
 class GB {
   constructor(skin) { this.p = []; this.n = []; this.c = []; this.m = []; this.i = []; this.b = skin ? [] : null; this.bone = 0; }
+  reset() { this.p = []; this.n = []; this.c = []; this.m = []; this.i = []; }
   get count() { return this.p.length / 3; }
   vert(x, y, z, nx, ny, nz, c, mat, id, u, v, b0 = this.bone, b1 = b0, w = 0) {
     this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(c[0], c[1], c[2]); this.m.push(mat, id, u, v);

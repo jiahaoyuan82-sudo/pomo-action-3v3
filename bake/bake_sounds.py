@@ -1,6 +1,6 @@
 """把 CC0 录音混成游戏音效 → src/58-sound-data.js。素材来自 npm 包 game-sound-effects（CC0）"""
 import subprocess,numpy as np,base64,json,os,sys
-S=os.environ['SOUND_DIR'].rstrip('/')+'/'; SR=44100; rng=np.random.default_rng(7);BR=2.6
+S='/home/claude/dl/x_game-sound-effects-0.2.6/package/public/sounds/'; SR=44100; rng=np.random.default_rng(7); BR=2.6
 def load(n):
     r=subprocess.run(['ffmpeg','-v','error','-i',S+n+'.mp3','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout; a=np.frombuffer(r,'f4').astype('f8'); return a/np.abs(a).max()
 def pitch(a,r): n=int(len(a)/r); return np.interp(np.arange(n)*r,np.arange(len(a)),a)
@@ -75,4 +75,4 @@ for k,a in O.items():
     a=a-a.mean(); e=np.sqrt(np.convolve(a*a,np.ones(2205)/2205,'same').max()); a=a*min(.95/np.abs(a).max(),.42/e)
     Sp=np.abs(np.fft.rfft(a))**2; f=np.fft.rfftfreq(len(a),1/SR); print(f"{k:6s} {len(a)/SR:4.2f}s 频谱中心 {(Sp*f).sum()/Sp.sum():5.0f}Hz  >4kHz 能量 {Sp[f>4000].sum()/Sp.sum()*100:4.1f}%  峰 {np.abs(a).max():.2f}")
     p=f'/tmp/snd/{k}.mp3'; subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','112k',p],input=a.astype('f4').tobytes(),check=True); b=open(p,'rb').read(); tot+=len(b); out[k]=base64.b64encode(b).decode()
-open('src/58-sound-data.js','w').write('// 由 bake/bake_sounds.py 生成。素材：npm game-sound-effects（Kenney / OpenGameArt / FSD50K，CC0 1.0），已混音与柔化\nconst SOUNDS = '+json.dumps(out,separators=(',',':'))+';\n'); print(tot//1024,'KB')
+open('/home/claude/game/src/58-sound-data.js','w').write('// 由 bake/bake_sounds.py 生成。素材：npm game-sound-effects（Kenney / OpenGameArt / FSD50K，CC0 1.0），已混音与柔化\nconst SOUNDS = '+json.dumps(out,separators=(',',':'))+';\n'); print(tot//1024,'KB')

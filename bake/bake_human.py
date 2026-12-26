@@ -1,7 +1,7 @@
 """把 MakeHuman (CC0) 人体烘焙成游戏用的绑定姿态：躯干/四肢贴合游戏骨骼，手指握枪。输出 src/38-human-data.js"""
-import json, base64, os, sys, numpy as np
+import json, base64, sys, numpy as np
 from collections import defaultdict
-D=os.environ['MAKEHUMAN_DATA'].rstrip('/')+'/'
+D='/home/claude/dl/mh/makehuman/data/'
 V=[];F=defaultdict(list);g=None
 for l in open(D+'3dobjs/base.obj'):
     if l.startswith('v '): V.append([float(x) for x in l.split()[1:4]])
@@ -20,7 +20,8 @@ HERO=[ # 性别, 肌肉, 体重, 年龄(0青年..1年长), 人种权重, 身高,
  dict(sex='male',mus=[0,.6,.4],wt=[.35,.65,0],old=0,race=[0,.15,.85],h=.35,big=.97,loc={'head/head-rectangular':.35,'chin/chin-prominent-incr':.45,'chin/chin-cleft-incr':.5,'nose/nose-greek-incr':.4}),
  dict(sex='male',mus=[0,0,1],wt=[0,.55,.45],old=.35,race=[.15,.1,.75],h=.5,big=1.34,loc={'head/head-square':.75,'chin/chin-width-incr':.6,'chin/chin-height-incr':.3,'nose/nose-hump-incr':.6,'nose/nose-width2-incr':.5,'head/head-scale-horiz-incr':.35}),
  dict(sex='female',mus=[0,.35,.65],wt=[.45,.55,0],old=0,race=[.55,.15,.30],h=.2,big=.95,loc={'head/head-diamond':.35,'nose/nose-width2-decr':.35,'chin/chin-prominent-incr':.2}),
- dict(sex='female',mus=[.25,.75,0],wt=[.70,.30,0],old=0,race=[0,.75,.25],h=.1,big=.90,loc={'head/head-oval':.7,'chin/chin-triangle':.35,'chin/chin-height-decr':.25,'nose/nose-scale-horiz-decr':.45,'nose/nose-point-up':.2})]
+ dict(sex='female',mus=[.25,.75,0],wt=[.70,.30,0],old=0,race=[0,.75,.25],h=.1,big=.90,loc={'head/head-oval':.7,'chin/chin-triangle':.35,'chin/chin-height-decr':.25,'nose/nose-scale-horiz-decr':.45,'nose/nose-point-up':.2}),
+ dict(sex='male',mus=[0,.35,.65],wt=[.45,.55,0],old=.1,race=[0,.7,.3],h=.45,big=1.04,loc={'head/head-rectangular':.25,'head/head-oval':.25,'chin/chin-prominent-incr':.35,'nose/nose-greek-incr':.45,'nose/nose-scale-horiz-decr':.2})]
 MU=['minmuscle','averagemuscle','maxmuscle'];WT=['minweight','averageweight','maxweight']
 def shape(h):
     v=V.copy()
@@ -147,4 +148,4 @@ for hi,h in enumerate(HERO):
     out['heroes'].append(dict(p=base64.b64encode(q.tobytes()).decode(),b=base64.b64encode(np.c_[b0[order],b1[order],np.round(ww[order]*255)].astype('u1').tobytes()).decode(),lm=lm))
 out['idx']=base64.b64encode(np.array(idx,'<u2').tobytes()).decode()
 js='// 由 bake/bake_human.py 生成，请勿手改。人体数据来自 MakeHuman（CC0 1.0）\nconst HUMAN = '+json.dumps(out,separators=(',',':'))+';\n'
-open('src/38-human-data.js','w').write(js); print(len(js)//1024,'KB')
+open('/home/claude/game/src/38-human-data.js','w').write(js); print(len(js)//1024,'KB')
