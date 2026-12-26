@@ -43,6 +43,10 @@ O['clack']=env(filt(load('opengameart/reload-4'),140,2300,2),.001,3,.05); O['cli
 O['dash']=verb(env(mix(.6,(filt(load('rpg-audio/cloth3'),60,1600),1,0),(filt(cut(load('opengameart/whoosh-3'),3.2,3.7),90,1500),.8,.02),(load('opengameart/whoosh-5'),.5,.0)),.01,2.5,.2),.7,.2,1500,.2)
 O['gust']=verb(env(mix(1.5,(filt(pitch(load('opengameart/wind-3'),1.25),60,1700),1.2,0),(filt(cut(load('opengameart/whoosh-3'),2.9,4.2),70,1300),.8,0),(load('sci-fi-sounds/forceField_001'),.35,0)),.05,1.2,.5),1.0,.25,1500,.4)
 O['boom']=verb(sat(env(mix(1.6,(pitch(load('sci-fi-sounds/explosionCrunch_003'),.82),1,0),(filt(load('opengameart/splash-3'),None,1900),.55,.05),(thump(95,28,4,1.1),1.0,0)),.001,1.7,.4),1.7),1.6,.32,1400,.7)
+# 近战：拔刀、挥砍、入肉
+O['draw']=verb(env(mix(.5,(filt(load('rpg-audio/drawKnife2'),200,4200),1,0),(filt(load('rpg-audio/cloth3'),60,1600),.35,0)),.002,4,.12),.5,.16,1800,.15)
+O['swing']=env(mix(.34,(filt(load('opengameart/whoosh-2'),120,3200),1,0),(filt(load('rpg-audio/knifeSlice2'),300,3600),.45,.03)),.004,5,.08)
+O['slice']=verb(env(mix(.4,(filt(load('rpg-audio/knifeSlice'),200,4000),1,0),(filt(load('impact-sounds/impactPunch_medium_002'),None,1300),.9,.01),(filt(load('impact-sounds/impactSoft_heavy_001'),None,900),.4,0)),.001,7,.1),.5,.16,1700,.15)
 # 龙啸：深吼 + 低吼 + 雷声 + 火焰 + 振翅
 fire=filt(cut(load('sci-fi-sounds/thrusterFire_003'),1.0,3.6),50,1300); tf=np.arange(len(fire))/SR; fire*=np.minimum(1,tf/.35)*np.exp(-np.maximum(0,tf-1.1)*1.7)
 r2=pitch(load('opengameart/roar-2'),.70); r3=pitch(load('opengameart/roar-3'),.56); r1=filt(pitch(load('opengameart/roar-1'),.62),70,1500)
@@ -54,7 +58,7 @@ O['hawk']=verb(env(mix(1.2,(filt(pitch(cut(load(hk),0,1.0),.72),None,1700),.7,.1
 for i in range(4): O[f'step{i}']=env(filt(mix(.16,(load(f'impact-sounds/footstep_concrete_00{i}'),1,0),(filt(load(f'rpg-audio/footstep0{i}'),150,1900),.35,0)),None,2000),.001,8,.04)
 O['land']=env(filt(mix(.3,(load('impact-sounds/impactSoft_heavy_001'),1,0),(load('impact-sounds/footstep_concrete_004'),.7,0),(load('rpg-audio/cloth4'),.2,.02)),None,1500),.001,6,.08)
 # 每个声音的目标亮度（频谱中心 Hz）：用平滑的频谱倾斜去够，不加尖峰，所以清脆但不刺耳
-AIM=dict(g0=1250,g1=900,g2=760,g3=1250,hit=1150,head=1250,kill=850,hurt=520,dash=1000,gust=850,boom=480,roar=430,heal=1100,stone=560,hawk=1150,step0=700,step1=700,step2=700,step3=700,land=380)
+AIM=dict(g0=1250,g1=900,g2=760,g3=1250,hit=1150,head=1250,kill=850,hurt=520,dash=1000,gust=850,boom=480,roar=430,heal=1100,stone=560,hawk=1150,step0=700,step1=700,step2=700,step3=700,land=380,draw=1900,swing=1300,slice=1300)
 def tilt(a,p):
     n=len(a)+2048; F=np.fft.rfft(a,n); f=np.fft.rfftfreq(n,1/SR); return np.fft.irfft(F*(np.clip(f,70,6500)/600)**p*(1/np.sqrt(1+(f/10500)**8)),n)[:len(a)]
 def cen(a): S2=np.abs(np.fft.rfft(a))**2; return (S2*np.fft.rfftfreq(len(a),1/SR)).sum()/S2.sum()
