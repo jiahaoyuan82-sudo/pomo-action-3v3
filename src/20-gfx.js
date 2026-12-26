@@ -67,10 +67,10 @@ uniform sampler2D tShS,tShD,tSign; uniform mat4 uShM; uniform vec3 uSun;
 in vec3 vW; in vec3 vNw; in vec3 vCol; in vec4 vM; in vec3 vO; flat in float vMt;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
 #ifdef CHAR
-uniform vec3 uTeam,uEye,uMo,uLip,uIris,uBrow,uFt; uniform float uFlash,uDis,uId,uShield;
+uniform vec3 uTeam,uEye,uMo,uLip,uIris,uBrow,uFt; uniform float uFlash,uDis,uId,uShield,uGold;
 #endif
 #ifdef VM
-uniform float uVS,uHide; uniform vec3 uTeam;
+uniform float uVS,uHide,uGold; uniform vec3 uTeam;
 #endif
 float shTap(sampler2D t,vec3 q,float b){return step(q.z-b,texture(t,q.xy).r);}
 float shadow(vec3 w,vec3 n){
@@ -167,10 +167,19 @@ void main(){
   float fr=pow(1.-clamp(dot(normalize(vNw),V),0.,1.),2.6); fr=smoothstep(.34,.6,fr)*(m==14||m==16||m==11||m==17?.0:.6);
   c=mix(c,uTeam*1.05,fr*.62); glow=max(glow,fr*.35); L=max(L,fr*.7);
   c=mix(c,vec3(1.,.97,.90),uFlash*.85); L=max(L,uFlash); glow=max(glow,uFlash*.5);
+  if(uGold>.01){ // 咸池：通体鎏金，流光自下而上扫过，身上星芒明灭
+    vec3 r=reflect(-V,n); float l=dot(c,vec3(.30,.59,.11)); vec3 g=mix(vec3(.93,.50,.03),vec3(1.,.68,.08),smoothstep(.02,.30,l)); float h=r.y*.5+.5+(N(vO.xy*1.6+vO.z).r-.5)*.16;
+    g=mix(g,vec3(1.,.77,.16),smoothstep(.55,.61,h)); g=mix(g,vec3(1.,.95,.62),smoothstep(.84,.89,h));
+    float w=fract(vO.y*.62+vO.x*.22-uT*.95), bd=smoothstep(.085,.02,abs(w-.5)); g=mix(g,vec3(1.,.95,.62),bd*.85);
+    vec2 sq=vO.xy*17.+vO.z*5., sc=floor(sq), sf=fract(sq)-.5; float hs=fract(sin(dot(sc,vec2(12.9,78.2)))*43758.5), tw=step(.70,hs)*pow(max(0.,sin(uT*(5.+4.*hs)+hs*60.)),6.); float st=smoothstep(.05,.0,abs(sf.x*sf.y)*3.2+dot(sf,sf)*.10-.012*tw)*tw; g=mix(g,vec3(1.,1.,.94),st);
+    c=mix(c,g,uGold*.96); L=mix(L,max(L*.45+.46,max(bd*.92,st)),uGold); glow=max(glow,uGold*(.17+bd*.36+st*.9)); }
   c=mix(c,uTeam*1.3+.2,uShield*(.35+.35*sin(vW.y*22.-uT*9.))); id=uId+vM.y*.028;
   if(uDis>0.){ float d=N(vO.xy*.55+vO.z*.4).r*.75+vO.y*.12; float e=d-uDis*1.15; if(e<0.) discard; if(e<.09){c=vec3(.05);L=.3;glow=0.;} }
   #endif
   #ifdef VM
+  if(uGold>.01){ // 自己的枪：烧红的金水顺着枪身往前流
+    float v=N(vec2(vO.x*1.1+vO.y*.8,vO.z*.9+uT*.32)).r, v2=N(vec2(vO.y*2.2,vO.z*1.9+uT*.55)+.4).a, ve=smoothstep(.050,.0,abs(v-.5))+smoothstep(.030,.0,abs(v2-.56))*.8, w=smoothstep(.055,.0,abs(fract(vO.z*1.05+uT*1.1)-.5)-.012); ve=clamp(ve,0.,1.);
+    c=mix(c,c*vec3(1.18,.96,.62)+vec3(.12,.05,0.),uGold*.7); c=mix(c,vec3(1.,.46,.06),ve*uGold*.92); c=mix(c,vec3(1.,.93,.58),max(smoothstep(.55,1.,ve),w*.45)*uGold); L=max(L,max(ve,w*.5)*uGold); glow=max(glow,uGold*(ve*.60+w*.12)); }
   if(uHide>.01){ float d=N(vO.xz*2.6+vO.y*1.7).r*.6+N(vO.zy*5.+.3).g*.4; float e=d-uHide*.47; if(e<0.) discard; c=mix(c,vec3(1.,.70,.83),uHide*.42); if(e<.035){ c=vec3(.86,.16,.40); glow=max(glow,.35*uHide); } }
   #endif
   #ifdef GROW
@@ -297,7 +306,7 @@ void main(){
 const FINAL_FRAG = `
 ${GLSL_COMMON}
 in vec2 vUv; layout(location=0) out vec4 o;
-uniform sampler2D tB,tG1,tPaper; uniform vec2 uRes; uniform float uPx,uAb,uSpd,uHurt,uDead,uImp,uInk,uHeal,uVeil,uGain,uWipe; uniform vec3 uTeam;
+uniform sampler2D tB,tG1,tPaper; uniform vec2 uRes; uniform float uPx,uAb,uSpd,uHurt,uDead,uImp,uInk,uHeal,uVeil,uGold,uGain,uWipe; uniform vec3 uTeam;
 float lu(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 S(vec2 u){return texture(tB,u).rgb;}
 void main(){
@@ -318,6 +327,11 @@ void main(){
   // 受伤：朱砂从纸边渗入
   float edge=smoothstep(.30,1.02,rr+(e-.5)*.5); c=mix(c,vec3(.62,.07,.04)*(.7+.6*e2),edge*uHurt*.92); c=mix(c,vec3(.35,.85,.62),edge*uHeal*.35);
   if(uVeil>.01){ float l=dot(c,vec3(.30,.59,.11)); vec3 w=mix(vec3(l),c,.38)*vec3(1.06,.93,1.0)+vec3(.05,.015,.035); c=mix(c,w,uVeil*.80); float b=N(uv*vec2(ar,1.)*.36+uT*.012).r; float g=smoothstep(.46,1.16,rr+(b-.5)*.55); c=mix(c,vec3(.98,.60,.76)*(.80+.35*b),g*uVeil*.62); c=mix(c,vec3(.42,.06,.22),smoothstep(.035,.0,abs(g-.36))*uVeil*.40); }
+  // 咸池：金色日焰从纸边往里烧，日芒缓缓转动，准星附近留空
+  if(uGold>.01){ vec2 d=normalize(cc+1e-5); float cs=cos(uT*.22), sn=sin(uT*.22); d=mat2(cs,-sn,sn,cs)*d; float k=min(uGold,1.), ry=N(d*.55+.2).r*.55+N(d*1.7+.6).g*.45, ray=smoothstep(.49,.56,ry)*smoothstep(.38,.98,rr);
+    c=mix(c,clamp(c*vec3(1.10,1.0,.80)+vec3(.035,.018,0.),0.,1.),k*.75); c=mix(c,vec3(1.,.84,.36),ray*uGold*.42);
+    float f1=N(uv*vec2(ar,1.)*.62+vec2(uT*.012,-uT*.085)).r, f2=N(uv*vec2(ar,1.)*1.7+vec2(-uT*.02,-uT*.19)).g, g=rr*1.04+(f1-.5)*.50*smoothstep(.35,.75,rr)+(f2-.5)*.20+.045*(uGold-1.);
+    c=mix(c,vec3(.93,.45,.05),smoothstep(.70,.80,g)*k*.58); c=mix(c,vec3(1.,.74,.16),smoothstep(.79,.87,g)*k*.62); c=mix(c,vec3(1.,.96,.72),smoothstep(.93,1.04,g)*k*.70); c=mix(c,vec3(.30,.11,.01),smoothstep(.014,.002,abs(g-.705))*k*.55*smoothstep(.55,.75,rr)); }
   if(uInk>.01){ float b=N(uv*vec2(ar,1.)*.42+.31).r*.65+e2*.35; float t=smoothstep(1.-uInk*.62,1.-uInk*.62+.035,b+rr*.22); c=mix(c,vec3(.05,.055,.075),t*.96); }
   // 阵亡：褪成纯水墨
   if(uDead>.001){ float g=lu(c); g=mix(g,smoothstep(.18,.72,g+(e2-.5)*.2),.75); vec3 bw=mix(vec3(.07,.075,.09),vec3(.95,.915,.83),g); float red=smoothstep(.12,.30,c.r-max(c.g,c.b)); bw=mix(bw,vec3(.80,.15,.08),red*.9); c=mix(c,bw,uDead); }
@@ -343,7 +357,7 @@ P.u = { ab: 0, spd: 0, hurt: 0, dead: 0, imp: 0, ink: 0, heal: 0, wipe: 0, menu:
 P.scale = 1; P.hq = 1;
 let rtG, rtB, rtB1, rtB2;
 const matComp = fsMat(COMP_FRAG, { ...G, tC: { value: null }, tN: { value: null }, tD: { value: null }, tSky: { value: skyRT.texture }, uRes: { value: new THREE.Vector2() }, uTan: { value: new THREE.Vector2() }, uPx: { value: 1 }, uNear: { value: camera.near }, uFar: { value: camera.far }, uHQ: { value: 1 }, uCamW: { value: new M4() }, uTm0: { value: TEAM[0].v }, uTm1: { value: TEAM[1].v }, uMist: { value: new V3(...MIST) }, uMenu: { value: 0 } });
-const matFinal = fsMat(FINAL_FRAG, { ...G, tB: { value: null }, tG1: { value: null }, tPaper: { value: makePaper() }, uRes: { value: new THREE.Vector2() }, uPx: { value: 1 }, uAb: { value: 0 }, uSpd: { value: 0 }, uHurt: { value: 0 }, uDead: { value: 0 }, uImp: { value: 0 }, uInk: { value: 0 }, uHeal: { value: 0 }, uVeil: { value: 0 }, uGain: { value: 1 }, uWipe: { value: 0 }, uTeam: { value: new V3(.9, .2, .1) } });
+const matFinal = fsMat(FINAL_FRAG, { ...G, tB: { value: null }, tG1: { value: null }, tPaper: { value: makePaper() }, uRes: { value: new THREE.Vector2() }, uPx: { value: 1 }, uAb: { value: 0 }, uSpd: { value: 0 }, uHurt: { value: 0 }, uDead: { value: 0 }, uImp: { value: 0 }, uInk: { value: 0 }, uHeal: { value: 0 }, uVeil: { value: 0 }, uGold: { value: 0 }, uGain: { value: 1 }, uWipe: { value: 0 }, uTeam: { value: new V3(.9, .2, .1) } });
 const matBlur = fsMat(BLUR_FRAG, { tB: { value: null }, uD: { value: new THREE.Vector2() }, uTh: { value: 0 } });
 const fxU = { tD: { value: null }, uRes: matComp.uniforms.uRes, uNear: matComp.uniforms.uNear, uFar: matComp.uniforms.uFar };
 
@@ -369,6 +383,6 @@ function renderFrame() {
   const c = matComp.uniforms, t = Math.tan(camera.fov * Math.PI / 360); c.uTan.value.set(t * camera.aspect, t); c.uCamW.value.copy(camera.matrixWorld); c.uHQ.value = P.hq;
   pass(matComp, rtB); renderer.render(xrScene, camera); renderer.render(fxScene, camera);
   const b = matBlur.uniforms; b.tB.value = rtB.texture; b.uTh.value = .98; b.uD.value.set(2 / rtB1.width * .7, 0); pass(matBlur, rtB2); b.uTh.value = 0; b.tB.value = rtB2.texture; b.uD.value.set(0, 1.3 / rtB1.height); pass(matBlur, rtB1); b.tB.value = rtB1.texture; b.uD.value.set(1.6 / rtB1.width, 0); pass(matBlur, rtB2); b.tB.value = rtB2.texture; b.uD.value.set(0, 2.4 / rtB1.height); pass(matBlur, rtB1);
-  const f = matFinal.uniforms, u = P.u; f.uAb.value = u.ab; f.uSpd.value = u.spd; f.uHurt.value = u.hurt; f.uDead.value = u.dead; f.uImp.value = u.imp; f.uInk.value = u.ink; f.uHeal.value = u.heal; f.uVeil.value = u.veil || 0; f.uWipe.value = u.wipe;
+  const f = matFinal.uniforms, u = P.u; f.uAb.value = u.ab; f.uSpd.value = u.spd; f.uHurt.value = u.hurt; f.uDead.value = u.dead; f.uImp.value = u.imp; f.uInk.value = u.ink; f.uHeal.value = u.heal; f.uVeil.value = u.veil || 0; f.uGold.value = u.gold || 0; f.uWipe.value = u.wipe;
   pass(matFinal, null); VEIL.draw();
 }
