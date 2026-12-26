@@ -11,7 +11,7 @@ const tNoise = makeNoiseTex();
 // 太阳光阴影：静态场景只烘一次，角色每帧单独一张小图
 const shCam = new THREE.OrthographicCamera(-52, 52, 40, -40, 1, 170); shCam.position.copy(SUN).multiplyScalar(85); shCam.lookAt(0, 0, 0); shCam.updateMatrixWorld();
 const mkShadow = s => { const t = new THREE.WebGLRenderTarget(s, s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); t.depthTexture = new THREE.DepthTexture(s, s, THREE.UnsignedIntType); t.depthTexture.minFilter = t.depthTexture.magFilter = THREE.NearestFilter; return t; };
-const shS = mkShadow(4096), shD = mkShadow(2048);
+const shS = mkShadow(TOUCH ? 2048 : 4096), shD = mkShadow(TOUCH ? 1024 : 2048);
 const shMat = new M4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(shCam.projectionMatrix).multiply(shCam.matrixWorldInverse);
 
 const G = { // 全局 uniform
