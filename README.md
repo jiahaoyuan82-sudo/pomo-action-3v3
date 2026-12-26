@@ -32,7 +32,7 @@
 
 对局每两秒保存一次。误关页面后重新打开，可以在选人页点“继续上局”。
 
-用 Edge 时，浏览器的“鼠标手势”会把按住右键拖动当成关闭标签页或后退，网页无权关闭它。第一次开战前，游戏会引导你到 `edge://settings/appearance/browserBehavior/mouseGestures` 关掉手势，或改用中键瞄准。
+用 Edge 时，浏览器的“鼠标手势”会把按住右键拖动当成关闭标签页或后退，网页无权关闭它。需要在 `edge://settings/appearance/browserBehavior/mouseGestures` 关掉手势，或改用中键瞄准；步骤在游戏的“设置”里。
 
 ## 英雄
 
