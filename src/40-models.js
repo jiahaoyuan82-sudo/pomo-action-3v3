@@ -248,6 +248,7 @@ void main(){ float z=texture(tD,gl_FragCoord.xy/uRes).r; if(z<.25||gl_FragCoord.
 
 // ───────────────────────── 第一人称手臂与枪 ─────────────────────────
 const vmProj = new M4();
+const VM_OFF = .088;
 class ViewModel {
   constructor() { this.rig = new Rig(); this.u = { uB: { value: this.rig.m }, uVP: { value: vmProj }, uVS: { value: 1 }, uHide: { value: 0 }, uTeam: { value: TEAM[0].v } }; this.mat = gMat({ SKIN: 1, VM: 1 }, this.u); this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.renderOrder = -1; scene.add(this.mesh); this.kz = new Spring(230, 19); this.kr = new Spring(210, 17); this.ky = new Spring(190, 16); this.kx = new Spring(150, 13); this.sx = new Spring(110, 13); this.sy = new Spring(110, 13); this.st = new Spring(120, 12); this.land = new Spring(150, 13); this.ads = 0; this.spr = 0; this.ph = 0; this.amt = 0; this.eq = 0; this.gp = new V3(); this.gq = new Q4(); this.mz = new V3(); this.lens = new V3(); this.lensR = 0; this.hero = -1; this.airY = 0; }
   setHero(k) { if (this.hero === k) return; this.hero = k; this.setMel(0); }
@@ -260,7 +261,7 @@ class ViewModel {
     const r = u > 0 ? 0 : Math.max(spr, .55 * Math.min(1, this.amt)), R = [.30, -.47, -.58, -.10, .60, -1.12]; if (r > 0) for (let i = 0; i < 6; i++) K[i] = lerp(K[i], R[i], sstep(0, 1, r));
     P0.set(K[0] + bx - sx * .8, K[1] + by * (1 + r) + sy * .7 - eq * .42, K[2]); q.setFromEuler(_e.set(K[3] + eq * .5 + sy, K[4] + sx * 1.2, K[5] + eq * .6 - sx * .8 + bx * 2.5 * r, 'YXZ'));
   }
-  fire(k) { this.kz.v += [1.5, 3.9, 4.6, 1.5, 2.6][k]; this.kr.v += [1.9, 7.5, 9.0, 2.2, 5.6][k]; this.ky.v += (Math.random() - .5) * [2.4, 2, 3, 2, 2.2][k]; this.kx.v += (Math.random() - .5) * [1.2, 2, 3, 1.4, 1.8][k]; }
+  fire(k) { this.kz.v += [1.5, 3.9, 6.8, 1.5, 2.6][k]; this.kr.v += [1.9, 7.5, 12.5, 2.2, 5.6][k]; this.ky.v += (Math.random() - .5) * [2.4, 2, 3, 2, 2.2][k]; this.kx.v += (Math.random() - .5) * [1.2, 2, 3, 1.4, 1.8][k]; }
   update(p, dt, dYaw, dPitch) {
     const g = GUNS[HERO[this.hero].gun], R = this.rig, t = G.uT.value; this.eq = Math.min(1, this.eq + dt * 2.6); const eq = 1 - sstep(0, 1, this.eq);
     const sp = Math.hypot(p.vx, p.vz); this.amt = damp(this.amt, p.ground ? clamp(sp / 6, 0, 1.15) : 0, 10, dt); this.ph += dt * lerp(5, 10.5, clamp(sp / 7, 0, 1)); const adsT = p.adsK; const spr = this.spr = damp(this.spr, p.sprinting && !p.firing ? 1 : 0, 11, dt); const hipK = 1 - adsT * .88;
@@ -268,7 +269,8 @@ class ViewModel {
     const bx = Math.sin(this.ph) * .013 * this.amt * hipK, by = -Math.abs(Math.cos(this.ph)) * .014 * this.amt * hipK + Math.sin(t * 1.6) * .0022 * hipK;
     // 换弹：0-.25 倾枪 .25-.75 换匣 .75-1 归位
     const rl = p.reloadT, rt = rl > 0 ? sstep(0, .2, rl) * (1 - sstep(.80, 1, rl)) : 0, ct = p.castT > 0 ? sstep(0, .22, p.castT) * (1 - sstep(.62, 1, p.castT)) : 0; const pump = (this.hero === 1 || this.hero === 2) && p.cycleK > 0 ? Math.sin(clamp(p.cycleK * 1.35 - .3, 0, 1) * Math.PI) : 0;
-    const P0 = tv[0].set(this.hero === 1 ? .172 : .150, this.hero === 1 ? -.232 : -.172, -.40), PA = tv[1].set(0, -g.sight, -.40 - (this.hero === 2 ? .03 : 0)); P0.lerp(PA, sstep(0, 1, adsT));
+    // 腰射持枪靠右下，把画面中央让出来；开镜时 P0 → PA，仍对准正中
+    const off = VM_OFF * clamp(camera.aspect / 1.6, .5, 1), P0 = tv[0].set((this.hero === 1 ? .172 : .150) + off, this.hero === 1 ? -.238 : -.184, -.40), PA = tv[1].set(0, -g.sight, -.40 - (this.hero === 2 ? .03 : 0)); P0.lerp(PA, sstep(0, 1, adsT));
     P0.x += bx - sx * hipK * .8 - st * .22 * hipK + spr * -.05 + ky * .012 + rt * -.03; P0.y += by + sy * hipK * .7 - eq * .34 + ld * .5 - spr * .055 - rt * .035 - ct * .05 - kz * .018 * hipK; P0.z += kz * .055 * (1 - adsT * .35) + spr * .05 + rt * .03;
     const gq = this.gq.setFromEuler(_e.set(kr * .030 * (1 - adsT * .62) - eq * .7 + sy * hipK * 1.1 - spr * .42 - rt * .16 + ct * .08 + ld * .5, sx * 1.35 * hipK + spr * .62 + rt * .30 + ky * .010, st * -.6 * hipK - sx * .9 * hipK + spr * .16 + rt * -.42 + kx * .03 - pump * .10, 'YXZ')); if (p.mel && this.mel) this.slash(p, P0, gq, eq, spr, bx, by, sx * hipK, sy * hipK); const gp = this.gp.copy(P0); R.set(15, gp, gq); R.set(5, gp, gq);
     // 弹匣 / 枪机
@@ -278,7 +280,7 @@ class ViewModel {
     if (rl > 0) { const o = sstep(.10, .24, rl) * (1 - sstep(.76, .90, rl)); const m = this.hero === 3 ? tv[5].set(-.01, .115, -.125).add(mg) : this.hero === 0 ? tv[5].set(0, -.045, -.115).add(mg) : tv[5].set(.0, -.03 - .05 * Math.abs(Math.sin(rl * (this.hero === 2 ? 26 : 17))), this.hero === 2 ? -.12 : -.02); lh.lerp(m, o); if (this.hero === 0) lq.multiply(tq[1].setFromEuler(_e.set(-1.0 * o, .3 * o, .2 * o))); else lq.multiply(tq[1].setFromEuler(_e.set(-.5 * o, 0, .5 * o))); }
     const lp = tv[6].copy(lh).applyQuaternion(gq).add(gp); if (p.mel && this.mel) { lp.set(-.27 + bx, -.40 + by, -.30); lq.setFromEuler(_e.set(.5, -.5, -.3, 'YXZ')); } if (ct > 0) { const thr = sstep(.2, .45, p.castT); lp.lerp(tv[7].set(-.17 + thr * .05, -.13 + thr * .08, -.30 - thr * .16), ct); lq.slerp(tq[1].setFromEuler(_e.set(1.25, .35, .3)), ct); } R.set(8, lp, lq); this.handL = lp;
     const wr = tv[8].copy(WR[this.hero]).applyQuaternion(gq).add(gp), wl = tv[9].copy(WL[this.hero]).applyQuaternion(lq).add(lp);
-    for (const s of [1, -1]) { const b = s > 0 ? 3 : 6, sh = tv[10].set(s > 0 ? .27 : -.25, s > 0 ? -.44 : -.42, s > 0 ? .10 : .02), w = s > 0 ? wr : wl; const d = tv[11].subVectors(sh, w), l = d.length(); if (l > .59) sh.copy(w).addScaledVector(d, .59 / l); const el = tv[12], en = tv[13]; ik(sh, w, .30, .30, tv[14].set(s * .8, -1, .2), el, en); R.set(b, sh, limbQ(tq[2], tv[15].subVectors(el, sh).normalize(), tv[17].set(-s * .5, 1, 0)), s * .2, 0, 0); R.set(b + 1, el, limbQ(tq[3], tv[16].subVectors(en, el).normalize(), tv[17].set(-s * .3, 1, 0)), s * .2, -.30, 0); }
+    for (const s of [1, -1]) { const b = s > 0 ? 3 : 6, sh = tv[10].set((s > 0 ? .27 : -.25) + off * (1 - adsT) * (s > 0 ? 1 : .8), s > 0 ? -.44 : -.42, s > 0 ? .10 : .02), w = s > 0 ? wr : wl; const d = tv[11].subVectors(sh, w), l = d.length(); if (l > .59) sh.copy(w).addScaledVector(d, .59 / l); const el = tv[12], en = tv[13]; ik(sh, w, .30, .30, tv[14].set(s * .8, -1, .2), el, en); R.set(b, sh, limbQ(tq[2], tv[15].subVectors(el, sh).normalize(), tv[17].set(-s * .5, 1, 0)), s * .2, 0, 0); R.set(b + 1, el, limbQ(tq[3], tv[16].subVectors(en, el).normalize(), tv[17].set(-s * .3, 1, 0)), s * .2, -.30, 0); }
     this.mz.set(...g.muzzle).applyQuaternion(gq).add(gp); const rf = REFLEX[HERO[this.hero].gun]; if (rf) this.lens.set(0, rf.y, rf.z).applyQuaternion(gq).add(gp); this.lensR = rf ? rf.r : 0;
   }
   muzzleWorld(out) { // 第一人称视角的枪口 → 世界坐标（两套视野换算）
