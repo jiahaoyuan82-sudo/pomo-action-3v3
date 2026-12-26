@@ -1,0 +1,8 @@
+{
+  "name": "pomo-action-3v3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "泼墨行动 3v3：水墨美漫风格的网页第一人称射击游戏",
+  "scripts": { "fonts": "python3 fonts.py", "build": "bash build.sh" },
+  "devDependencies": { "@fontsource/bangers": "^5.0.0", "@fontsource/ma-shan-zheng": "^5.0.0" }
+}
