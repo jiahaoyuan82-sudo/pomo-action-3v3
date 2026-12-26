@@ -14,7 +14,7 @@ class Fighter {
   update(dt) {
     if (!this.alive) { this.dead = Math.min(1, this.dead + dt * 1.5); this.respawn -= dt; return; }
     const I = this.in, H = this.H, g = this.g; this.protect = Math.max(0, this.protect - dt); this.slow = Math.max(0, this.slow - dt); this.reveal = Math.max(0, this.reveal - dt); if (this.hide > 0) { this.hide -= dt; if (Math.random() < dt * 26) FX.petals(this.x, this.y + .9, this.z, 1, .6); if (this.hide <= 0) this.unhide(); } this.lastHurt += dt; this.fireT += dt; this.cool -= dt; this.cycleK = Math.max(0, this.cool / g.rate); this.bloom = damp(this.bloom, 0, 7, dt); this.landK = damp(this.landK, 0, 9, dt); if (this.lastHurt > 5.5 && this.hp < H.hp) this.hp = Math.min(H.hp, this.hp + 22 * dt);
-    for (const s of this.sk) if (s.ch < s.max) { s.t += dt; if (s.t >= s.cd) { s.t = 0; s.ch++; if (this.me) UI.ready(this.sk.indexOf(s)); } }
+    for (const s of this.sk) if (s.ch < s.max && !(this.hide > 0 && this.hero === 4 && s === this.sk[0])) { s.t += dt; if (s.t >= s.cd) { s.t = 0; s.ch++; if (this.me) UI.ready(this.sk.indexOf(s)); } }
     // 开镜、奔跑
     const wantAds = I.ads && !this.mel && !this.reloadT && !this.castT && this.dashT <= 0; this.adsK = clamp(this.adsK + (wantAds ? dt / .15 : -dt / .13), 0, 1); const fwd = I.mz < -.2; this.sprinting = I.sprint && fwd && !I.ads && this.fireT > .22 && !this.castT && this.ground; 
     let sp = H.speed * (this.sprinting ? 1.32 : 1) * lerp(1, .58, this.adsK) * (this.slow > 0 ? .55 : 1) * (this.hide > 0 ? 1.3 : 1) * (this.reloadT ? .92 : 1); const c = Math.cos(this.yaw), s = Math.sin(this.yaw); let mx = I.mx, mz = I.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; } const wx = mx * c + mz * s, wz = -mx * s + mz * c;

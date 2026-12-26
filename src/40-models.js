@@ -254,9 +254,11 @@ class ViewModel {
   setMel(m) { const i = m ? 10 + this.hero : this.hero; this.mel = m; this.mesh.geometry = vmGeo[i] || (vmGeo[i] = m ? buildMelee(this.hero) : buildVM(i)); this.eq = 0; }
   // 近战姿态：[x, y, z, 俯, 转, 倾]，正反手交替，蓄力 → 横斩 → 收回
   slash(p, P0, q, eq, spr, bx, by, sx, sy) {
-    const N = [.300, -.340, -.60, -.30, .92, .16], A = p.melS > 0 ? [.34, -.10, -.42, .30, .75, -.55] : [-.16, -.13, -.44, -.30, 1.30, 1.10], B = p.melS > 0 ? [-.27, -.25, -.60, -1.05, 1.45, 1.05] : [.36, -.24, -.60, -1.15, .10, -.70]; const u = p.melT, K = this.K || (this.K = [0, 0, 0, 0, 0, 0]);
+    const N = [.375, -.440, -.62, -.42, .95, -.36], A = p.melS > 0 ? [.34, -.10, -.42, .30, .75, -.55] : [-.16, -.13, -.44, -.30, 1.30, 1.10], B = p.melS > 0 ? [-.27, -.25, -.60, -1.05, 1.45, 1.05] : [.36, -.24, -.60, -1.15, .10, -.70]; const u = p.melT, K = this.K || (this.K = [0, 0, 0, 0, 0, 0]);
     for (let i = 0; i < 6; i++) K[i] = u <= 0 ? N[i] : u < .20 ? lerp(N[i], A[i], sstep(0, .20, u)) : u < .46 ? lerp(A[i], B[i], 1 - Math.pow(1 - (u - .20) / .26, 2.4)) : lerp(B[i], N[i], sstep(.50, 1, u));
-    P0.set(K[0] + bx - sx * .8 - spr * .05, K[1] + by + sy * .7 - eq * .42 - spr * .06, K[2]); q.setFromEuler(_e.set(K[3] + eq * .5 - spr * .25 + sy, K[4] + sx * 1.2, K[5] + eq * .6 - sx * .8 + spr * .2, 'YXZ'));
+    // 奔跑：剑放低、横到右下角，刀身贴着屏幕底边，不挡前方；一出剑就立刻回到挥砍动作
+    const r = u > 0 ? 0 : Math.max(spr, .55 * Math.min(1, this.amt)), R = [.30, -.47, -.58, -.10, .60, -1.12]; if (r > 0) for (let i = 0; i < 6; i++) K[i] = lerp(K[i], R[i], sstep(0, 1, r));
+    P0.set(K[0] + bx - sx * .8, K[1] + by * (1 + r) + sy * .7 - eq * .42, K[2]); q.setFromEuler(_e.set(K[3] + eq * .5 + sy, K[4] + sx * 1.2, K[5] + eq * .6 - sx * .8 + bx * 2.5 * r, 'YXZ'));
   }
   fire(k) { this.kz.v += [1.5, 3.9, 4.6, 1.5, 2.6][k]; this.kr.v += [1.9, 7.5, 9.0, 2.2, 5.6][k]; this.ky.v += (Math.random() - .5) * [2.4, 2, 3, 2, 2.2][k]; this.kx.v += (Math.random() - .5) * [1.2, 2, 3, 1.4, 1.8][k]; }
   update(p, dt, dYaw, dPitch) {
