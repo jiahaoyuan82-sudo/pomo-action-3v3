@@ -29,6 +29,7 @@ def snap(n,t0=0,t1=.12,r=1,dec=38,lo=1900,hi=8500): a=env(filt(pitch(cut(load(n)
 O['g0']=verb(env(sat(mix(.30,(filt(cut(load('opengameart/gunshot-3'),0,.30),90,4600),1.15,0),(thump(150,58,20,.25),.50,.002),(filt(load('impact-sounds/impactPunch_heavy_002'),None,900),.30,.0),(snap('opengameart/gunshot-3'),.62,0)),1.35),.001,9,.08),.5,.22,1800,.18)
 O['g1']=verb(env(sat(mix(1.3,(filt(pitch(cut(load('opengameart/gunshot-1'),0,1.5),.80),55,4200),1.1,0),(thump(120,38,8,.8),.9,.002),(filt(load('sci-fi-sounds/explosionCrunch_000'),None,1100),.45,.004),(snap('opengameart/gunshot-1',0,.2,1,24),.75,0)),1.5),.001,2.2,.3),1.8,.42,1900,.9)
 O['g2']=verb(env(sat(mix(.9,(filt(pitch(cut(load('opengameart/gunshot-4'),1.59,1.88),.66),60,3900),1.15,0),(filt(pitch(load('sci-fi-sounds/explosionCrunch_003'),.85),None,1500),.85,.003),(thump(110,34,9,.7),.85,.002),(snap('opengameart/gunshot-4',1.59,1.75,.9,26),.7,0)),1.6),.001,4.2,.2),1.1,.32,1700,.45)
+O['g4']=verb(env(sat(mix(.42,(filt(pitch(cut(load('opengameart/gunshot-3'),0,.40),.86),80,4600),1.1,0),(thump(140,50,16,.3),.65,.002),(filt(pitch(load('opengameart/bell-4'),1.35),500,2600),.16,.01),(snap('opengameart/gunshot-1',0,.12,1.1,34),.55,0)),1.45),.001,8,.1),.6,.26,1900,.24)
 def twang(f,L=.5):
     P=int(SR/f); q=filt(rng.standard_normal(P),None,2600); y=np.zeros(int(L*SR)); k=0
     for i in range(len(y)): n=(k+1)%P; y[i]=q[k]; q[k]=(q[k]*.5+q[n]*.5)*.985; k=n
@@ -52,13 +53,14 @@ fire=filt(cut(load('sci-fi-sounds/thrusterFire_003'),1.0,3.6),50,1300); tf=np.ar
 r2=pitch(load('opengameart/roar-2'),.70); r3=pitch(load('opengameart/roar-3'),.56); r1=filt(pitch(load('opengameart/roar-1'),.62),70,1500)
 O['roar']=verb(sat(env(mix(3.5,(r2,1.0,0),(r3,.85,.04),(r1,.42,.05),(filt(cut(load('opengameart/thunder-1'),.6,3.4),None,700),.55,0),(fire/np.abs(fire).max(),.38,.15),(load('opengameart/wing_flap-1'),.8,.1),(thump(70,32,2.2,1.4),.45,0)),.03,.35,.7),1.8),2.6,.45,1300,1.3)
 O['heal']=verb(env(mix(1.6,(filt(load('opengameart/magic-4'),None,1700),.7,0),(filt(pitch(load('opengameart/bell-4'),.75),None,1500),.6,.05),(filt(pitch(load('opengameart/bell-4'),1.0),None,1500),.4,.22)),.02,1.4,.4),1.6,.35,1600,.6)
+O['bloom']=verb(env(mix(1.1,(filt(load('opengameart/magic-4'),200,2600),.7,0),(filt(pitch(load('opengameart/bell-4'),1.25),200,2400),.35,.02),(filt(pitch(load('opengameart/bell-4'),1.88),200,2600),.22,.12),(filt(load('opengameart/whoosh-2'),None,2400),.6,0)),.004,3,.25),1.0,.28,1700,.35)
 O['stone']=verb(env(mix(1.2,(load('impact-sounds/impactMining_000'),1,0),(load('impact-sounds/impactMining_003'),.9,.09),(load('impact-sounds/impactMining_001'),.8,.19),(pitch(load('impact-sounds/impactMining_004'),.7),.9,.27),(load('sci-fi-sounds/lowFrequency_explosion_001'),.6,0)),.002,1.4,.3),1.0,.25,1300,.4)
 hk='opengameart/seagull-1' if os.path.exists(S+'opengameart/seagull-1.mp3') else 'opengameart/bird-4'
 O['hawk']=verb(env(mix(1.2,(filt(pitch(cut(load(hk),0,1.0),.72),None,1700),.7,.1),(filt(load('opengameart/wing_flap-2'),None,1500),.9,0),(filt(pitch(load('opengameart/wing_flap-2'),.85),None,1300),.7,.32)),.01,1.2,.3),1.4,.35,1500,.4)
 for i in range(4): O[f'step{i}']=env(filt(mix(.16,(load(f'impact-sounds/footstep_concrete_00{i}'),1,0),(filt(load(f'rpg-audio/footstep0{i}'),150,1900),.35,0)),None,2000),.001,8,.04)
 O['land']=env(filt(mix(.3,(load('impact-sounds/impactSoft_heavy_001'),1,0),(load('impact-sounds/footstep_concrete_004'),.7,0),(load('rpg-audio/cloth4'),.2,.02)),None,1500),.001,6,.08)
 # 每个声音的目标亮度（频谱中心 Hz）：用平滑的频谱倾斜去够，不加尖峰，所以清脆但不刺耳
-AIM=dict(g0=1250,g1=900,g2=760,g3=1250,hit=1150,head=1250,kill=850,hurt=520,dash=1000,gust=850,boom=480,roar=430,heal=1100,stone=560,hawk=1150,step0=700,step1=700,step2=700,step3=700,land=380,draw=1900,swing=1300,slice=1300)
+AIM=dict(g4=1200,bloom=1400,g0=1250,g1=900,g2=760,g3=1250,hit=1150,head=1250,kill=850,hurt=520,dash=1000,gust=850,boom=480,roar=430,heal=1100,stone=560,hawk=1150,step0=700,step1=700,step2=700,step3=700,land=380,draw=1900,swing=1300,slice=1300)
 def tilt(a,p):
     n=len(a)+2048; F=np.fft.rfft(a,n); f=np.fft.rfftfreq(n,1/SR); return np.fft.irfft(F*(np.clip(f,70,6500)/600)**p*(1/np.sqrt(1+(f/10500)**8)),n)[:len(a)]
 def cen(a): S2=np.abs(np.fft.rfft(a))**2; return (S2*np.fft.rfftfreq(len(a),1/SR)).sum()/S2.sum()

@@ -19,7 +19,8 @@ HERO=[ # 性别, 肌肉, 体重, 年龄(0青年..1年长), 人种权重, 身高,
  dict(sex='female',mus=[0,.75,.25],wt=[.75,.25,0],old=0,race=[0,.6,.4],h=0,big=.90,loc={'head/head-oval':.5,'chin/chin-triangle':.45,'nose/nose-scale-horiz-decr':.3,'nose/nose-point-up':.25}),
  dict(sex='male',mus=[0,.6,.4],wt=[.35,.65,0],old=0,race=[0,.15,.85],h=.35,big=.97,loc={'head/head-rectangular':.35,'chin/chin-prominent-incr':.45,'chin/chin-cleft-incr':.5,'nose/nose-greek-incr':.4}),
  dict(sex='male',mus=[0,0,1],wt=[0,.55,.45],old=.35,race=[.15,.1,.75],h=.5,big=1.34,loc={'head/head-square':.75,'chin/chin-width-incr':.6,'chin/chin-height-incr':.3,'nose/nose-hump-incr':.6,'nose/nose-width2-incr':.5,'head/head-scale-horiz-incr':.35}),
- dict(sex='female',mus=[0,.35,.65],wt=[.45,.55,0],old=0,race=[.55,.15,.30],h=.2,big=.95,loc={'head/head-diamond':.35,'nose/nose-width2-decr':.35,'chin/chin-prominent-incr':.2})]
+ dict(sex='female',mus=[0,.35,.65],wt=[.45,.55,0],old=0,race=[.55,.15,.30],h=.2,big=.95,loc={'head/head-diamond':.35,'nose/nose-width2-decr':.35,'chin/chin-prominent-incr':.2}),
+ dict(sex='female',mus=[.25,.75,0],wt=[.70,.30,0],old=0,race=[0,.75,.25],h=.1,big=.90,loc={'head/head-oval':.7,'chin/chin-triangle':.35,'chin/chin-height-decr':.25,'nose/nose-scale-horiz-decr':.45,'nose/nose-point-up':.2})]
 MU=['minmuscle','averagemuscle','maxmuscle'];WT=['minweight','averageweight','maxweight']
 def shape(h):
     v=V.copy()

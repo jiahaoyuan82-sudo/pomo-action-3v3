@@ -135,14 +135,15 @@ void main(){
   } else if(m==16){ vec4 s=texture(tSign,vM.zw); if(s.a<.42) discard; c=s.rgb/max(s.a,.01); }
   #ifdef CHAR
   else if(m==11){ // 皮肤与五官：直接在绑定姿态坐标里“画”上去，近看也锐利
-    float ax=abs(vO.x), dy=vO.y-uEye.y; bool fr0=vO.z<uEye.z+.034; float bl=smoothstep(.030,.004,length(vec2(ax-.043,(dy+.033)*1.2))); c=mix(c,c*vec3(1.05,.74,.70),bl*(uFt.z<.5?.55:.32)); c*=.95+.09*N(vO.xy*3.+vO.z).g;
+    float ax=abs(vO.x), dy=vO.y-uEye.y; bool fr0=vO.z<uEye.z+.034; float bl=smoothstep(.030,.004,length(vec2(ax-.043,(dy+.033)*1.2))); c=mix(c,c*vec3(1.05,.74,.70),bl*(uFt.z<.5||uFt.z>3.5?.55:.32)); c*=.95+.09*N(vO.xy*3.+vO.z).g;
     c=mix(c,c*vec3(.80,.66,.62),smoothstep(.020,.006,length(vec2(ax-.031,dy*1.35)))*.38);
     if(fr0){ float px=max(fwidth(vO.x),fwidth(vO.y))*.8+.0001;
-      float t=clamp((ax-.011)/.046,0.,1.); float by=.0215+.0062*sin(t*2.5)-uFt.y*.030*(1.-t)*.6+(uFt.z<.5?.0015:0.); float bw=uFt.x*(1.-.65*t*t)*smoothstep(-.02,.06,t); float bd=abs(dy-by)-bw; float hr=N(vec2(vO.x*22.+dy*30.,dy*9.)).b; c=mix(c,uBrow,smoothstep(px,-px,bd+(hr-.5)*.0016)*step(.0095,ax)*step(ax,.0585)*.93);
+      float t=clamp((ax-.011)/.046,0.,1.); float by=.0215+.0062*sin(t*2.5)-uFt.y*.030*(1.-t)*.6+(uFt.z<.5||uFt.z>3.5?.0015:0.); float bw=uFt.x*(1.-.65*t*t)*smoothstep(-.02,.06,t); float bd=abs(dy-by)-bw; float hr=N(vec2(vO.x*22.+dy*30.,dy*9.)).b; c=mix(c,uBrow,smoothstep(px,-px,bd+(hr-.5)*.0016)*step(.0095,ax)*step(ax,.0585)*.93);
       vec2 e=vec2((ax-uEye.x)/.0185,(dy-.001)/.0100); float el=abs(length(e)-1.)*.0095; c=mix(c,vec3(.10,.06,.07),smoothstep(.0021+px,.0006,el)*smoothstep(-.35,.25,e.y)*.9);
-      float mx=vO.x/uMo.x, my=vO.y-uMo.y, q=max(0.,1.-mx*mx); float up=.0072*pow(q,.7)*(1.-.22*exp(-mx*mx*18.)), lo=-.0088*pow(q,.75); float inl=smoothstep(px,-px,max(my-up,lo-my)); c=mix(c,uLip*(my>.0?.86:1.08),inl*(uFt.z<.5?.92:.55)); c=mix(c,vec3(.20,.08,.08),smoothstep(.0011+px,.0002,abs(my+.0006-.0012*mx*mx))*step(abs(mx),1.05)*.85);
+      float mx=vO.x/uMo.x, my=vO.y-uMo.y, q=max(0.,1.-mx*mx); float up=.0072*pow(q,.7)*(1.-.22*exp(-mx*mx*18.)), lo=-.0088*pow(q,.75); float inl=smoothstep(px,-px,max(my-up,lo-my)); c=mix(c,uLip*(my>.0?.86:1.08),inl*(uFt.z<.5||uFt.z>3.5?.92:.55)); c=mix(c,vec3(.20,.08,.08),smoothstep(.0011+px,.0002,abs(my+.0006-.0012*mx*mx))*step(abs(mx),1.05)*.85);
       if(uFt.z<.5){ float tr=max(abs(vO.x-uEye.x)-.0022*(1.-clamp((-dy-.013)/.022,0.,1.)),max(-(-dy-.013),(-dy-.035))); c=mix(c,vec3(.45,.24,.72),smoothstep(px,-px,tr)); }
-      if(uFt.z>2.5){ float s1=abs(dy+.026+(ax-.03)*.22)-.0016, s2=abs(dy+.0335+(ax-.03)*.22)-.0013; float m2=smoothstep(px,-px,max(min(s1,s2),abs(ax-.044)-.015)); c=mix(c,vec3(.36,.78,.26),m2*.92); float dt=smoothstep(px,-px,max(ax-.0022,abs(dy-.045)-.012)); c=mix(c,vec3(.36,.78,.26),dt*.92); }
+      if(uFt.z>3.5){ vec2 fp=vec2(vO.x,dy-.047); float fa=atan(fp.x,fp.y), fr5=length(fp)-.0088*(.62+.38*cos(fa*5.)); c=mix(c,vec3(.93,.20,.38),smoothstep(px,-px,fr5)*step(.0016,length(fp))*.95); float el=abs(dy-.004-(ax-.044)*.55)-.0013*clamp((.070-ax)/.02,0.,1.); c=mix(c,vec3(.86,.22,.40),smoothstep(px,-px,max(el,max(.044-ax,ax-.066)))*.9); }
+      if(uFt.z>2.5&&uFt.z<3.5){ float s1=abs(dy+.026+(ax-.03)*.22)-.0016, s2=abs(dy+.0335+(ax-.03)*.22)-.0013; float m2=smoothstep(px,-px,max(min(s1,s2),abs(ax-.044)-.015)); c=mix(c,vec3(.36,.78,.26),m2*.92); float dt=smoothstep(px,-px,max(ax-.0022,abs(dy-.045)-.012)); c=mix(c,vec3(.36,.78,.26),dt*.92); }
       if(uFt.z>1.5&&uFt.z<2.5){ float sc=abs(vO.x+uEye.x+.004+dy*.28)-.0016; c=mix(c,vec3(.55,.20,.16),smoothstep(px,-px,max(sc,abs(dy-.002)-.036))*.9); }
     } }
   else if(m==17){ vec2 e=vec2(abs(vO.x)-uEye.x+.0004,vO.y-uEye.y); float d=length(e), px=fwidth(d)+.0001; c=vec3(.96,.94,.90)*(1.-.35*smoothstep(-.001,.008,e.y)); c=mix(c,uIris*(.55+.8*smoothstep(.0072,.002,d)-.25*smoothstep(.0,.005,e.y)),smoothstep(px,-px,d-.0074)); c=mix(c,uIris*.25,smoothstep(.0012+px,.0004,abs(d-.0072))); c=mix(c,vec3(.03),smoothstep(px,-px,d-.0032)); c=mix(c,vec3(1.),smoothstep(px,-px,length(vec2(vO.x-sign(vO.x)*uEye.x,e.y)-vec2(-.0022,.0028))-.0016)); if(vO.z>uEye.z-.004) c*=.7; add=.25; }
@@ -158,6 +159,9 @@ void main(){
   float lit=smoothstep(.02,.22,ndl)*sh*lk;
   float form=.5+.5*dot(n,normalize(vec3(-.3,.75,.45)));
   float L=mix(.10+.32*form,.56+.40*clamp(ndl,0.,1.),lit)+add*mix(.5,1.,lit);
+  #ifdef CHAR
+  if(m==11){ c*=mix(vec3(1.34,1.10,.98),vec3(1.),lit); L+=.13*(1.-lit); }
+  #endif
   #ifdef CHAR
   float fr=pow(1.-clamp(dot(normalize(vNw),V),0.,1.),2.6); fr=smoothstep(.34,.6,fr)*(m==14||m==16||m==11||m==17?.0:.6);
   c=mix(c,uTeam*1.05,fr*.62); glow=max(glow,fr*.35); L=max(L,fr*.7);
