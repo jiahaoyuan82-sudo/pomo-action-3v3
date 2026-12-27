@@ -164,22 +164,26 @@ void main(){
   if(m==11){ c*=mix(vec3(1.34,1.10,.98),vec3(1.),lit); L+=.13*(1.-lit); }
   #endif
   #ifdef CHAR
-  float fr=pow(1.-clamp(dot(normalize(vNw),V),0.,1.),2.6); fr=smoothstep(.34,.6,fr)*(m==14||m==16||m==11||m==17?.0:.6);
+  float fr=pow(1.-clamp(dot(normalize(vNw),V),0.,1.),2.6); fr=smoothstep(.34,.6,fr)*(m==14||m==16||m==11||m==17||(m==8&&uGold>.01)?.0:.6);
   c=mix(c,uTeam*1.05,fr*.62); glow=max(glow,fr*.35); L=max(L,fr*.7);
   c=mix(c,vec3(1.,.97,.90),uFlash*.85); L=max(L,uFlash); glow=max(glow,uFlash*.5);
-  if(uGold>.01){ // 咸池：通体鎏金，流光自下而上扫过，身上星芒明灭
+  if(uGold>.01&&m==8){ c=mix(c,vec3(1.,.95,.72),uGold*.55*step(.35,c.g)); glow=1.; }
+  else if(uGold>.01){ // 咸池：通体鎏金，流光自下而上扫过，身上星芒明灭
     vec3 r=reflect(-V,n); float l=dot(c,vec3(.30,.59,.11)); vec3 g=mix(vec3(.93,.50,.03),vec3(1.,.68,.08),smoothstep(.02,.30,l)); float h=r.y*.5+.5+(N(vO.xy*1.6+vO.z).r-.5)*.16;
     g=mix(g,vec3(1.,.77,.16),smoothstep(.55,.61,h)); g=mix(g,vec3(1.,.95,.62),smoothstep(.84,.89,h));
     float w=fract(vO.y*.62+vO.x*.22-uT*.95), bd=smoothstep(.085,.02,abs(w-.5)); g=mix(g,vec3(1.,.95,.62),bd*.85);
     vec2 sq=vO.xy*17.+vO.z*5., sc=floor(sq), sf=fract(sq)-.5; float hs=fract(sin(dot(sc,vec2(12.9,78.2)))*43758.5), tw=step(.70,hs)*pow(max(0.,sin(uT*(5.+4.*hs)+hs*60.)),6.); float st=smoothstep(.05,.0,abs(sf.x*sf.y)*3.2+dot(sf,sf)*.10-.012*tw)*tw; g=mix(g,vec3(1.,1.,.94),st);
-    c=mix(c,g,uGold*.96); L=mix(L,max(L*.45+.46,max(bd*.92,st)),uGold); glow=max(glow,uGold*(.17+bd*.36+st*.9)); }
+    float mz=smoothstep(-.50,-.60,vO.z); g=mix(g,vec3(.52,.02,.05)*(.75+.7*smoothstep(.55,.85,h)),mz); c=mix(c,g,uGold*.96); L=mix(L,max(L*.45+.46,max(bd*.92,st)),uGold); glow=max(glow,uGold*(.17+bd*.36+st*.9)); }
   c=mix(c,uTeam*1.3+.2,uShield*(.35+.35*sin(vW.y*22.-uT*9.))); id=uId+vM.y*.028;
   if(uDis>0.){ float d=N(vO.xy*.55+vO.z*.4).r*.75+vO.y*.12; float e=d-uDis*1.15; if(e<0.) discard; if(e<.09){c=vec3(.05);L=.3;glow=0.;} }
   #endif
   #ifdef VM
-  if(uGold>.01){ // 自己的枪：烧红的金水顺着枪身往前流
-    float v=N(vec2(vO.x*1.1+vO.y*.8,vO.z*.9+uT*.32)).r, v2=N(vec2(vO.y*2.2,vO.z*1.9+uT*.55)+.4).a, ve=smoothstep(.050,.0,abs(v-.5))+smoothstep(.030,.0,abs(v2-.56))*.8, w=smoothstep(.055,.0,abs(fract(vO.z*1.05+uT*1.1)-.5)-.012); ve=clamp(ve,0.,1.);
-    c=mix(c,c*vec3(1.18,.96,.62)+vec3(.12,.05,0.),uGold*.7); c=mix(c,vec3(1.,.46,.06),ve*uGold*.92); c=mix(c,vec3(1.,.93,.58),max(smoothstep(.55,1.,ve),w*.45)*uGold); L=max(L,max(ve,w*.5)*uGold); glow=max(glow,uGold*(ve*.60+w*.12)); }
+  if(uGold>.01&&m!=8){ // 自己的枪：象牙白瓷釉打底，金饰更亮，圣纹沿枪身缓缓亮起，一道光从枪托扫到枪口
+    float l=dot(c,vec3(.30,.59,.11)), sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); vec3 iv=mix(vec3(.72,.74,.82),vec3(.97,.985,1.03),smoothstep(.10,.75,L)), gd=mix(vec3(.84,.50,.12),vec3(1.,.84,.38),smoothstep(.25,.80,L)); float gk=smoothstep(.46,.60,l)*step(.18,sat); vec3 h=mix(iv,gd,gk);
+    vec2 e=vec2(vO.z*7.5,(vO.y+abs(vO.x))*15.), ce=floor(e), fe=fract(e)-.5; float hh=fract(sin(dot(ce,vec2(12.9,78.2)))*43758.5), rn=min(abs(length(fe)-.27),max(abs(abs(fe.x)-abs(fe.y))*.75,abs(length(fe)-.13)-.13)), rl=smoothstep(.060,.022,rn)*step(.42,hh)*(.45+.55*sin(uT*2.4+hh*40.)); rl=max(rl,0.)*(1.-gk);
+    float w=smoothstep(.10,.0,abs(fract(vO.z*.72+uT*.62)-.5)-.015); h=mix(h,vec3(1.,.72,.18),rl*.85); h=mix(h,vec3(1.,1.,.93),w*.55);
+    float mz=smoothstep(-.44,-.56,vO.z), hv=smoothstep(.035,.0,abs(N(vec2(vO.x*4.+vO.y*3.,vO.z*2.6-uT*.5)).r-.5)); h=mix(h,mix(vec3(.46,.015,.045)*(.75+.65*smoothstep(.35,.8,L)),vec3(1.,.30,.14),hv*.8),mz); rl=max(rl*(1.-mz),hv*mz*.8); w*=1.-mz*.6; // 枪口一段深红，里面透着火纹
+    c=mix(c,h,uGold*.95); L=mix(L,max(L*.80+.13,max(rl,w*.8)),uGold); glow=max(glow,uGold*(rl*.55+w*.22)); }
   if(uHide>.01){ float d=N(vO.xz*2.6+vO.y*1.7).r*.6+N(vO.zy*5.+.3).g*.4; float e=d-uHide*.47; if(e<0.) discard; c=mix(c,vec3(1.,.70,.83),uHide*.42); if(e<.035){ c=vec3(.86,.16,.40); glow=max(glow,.35*uHide); } }
   #endif
   #ifdef GROW
@@ -327,11 +331,11 @@ void main(){
   // 受伤：朱砂从纸边渗入
   float edge=smoothstep(.30,1.02,rr+(e-.5)*.5); c=mix(c,vec3(.62,.07,.04)*(.7+.6*e2),edge*uHurt*.92); c=mix(c,vec3(.35,.85,.62),edge*uHeal*.35);
   if(uVeil>.01){ float l=dot(c,vec3(.30,.59,.11)); vec3 w=mix(vec3(l),c,.38)*vec3(1.06,.93,1.0)+vec3(.05,.015,.035); c=mix(c,w,uVeil*.80); float b=N(uv*vec2(ar,1.)*.36+uT*.012).r; float g=smoothstep(.46,1.16,rr+(b-.5)*.55); c=mix(c,vec3(.98,.60,.76)*(.80+.35*b),g*uVeil*.62); c=mix(c,vec3(.42,.06,.22),smoothstep(.035,.0,abs(g-.36))*uVeil*.40); }
-  // 咸池：金色日焰从纸边往里烧，日芒缓缓转动，准星附近留空
-  if(uGold>.01){ vec2 d=normalize(cc+1e-5); float cs=cos(uT*.22), sn=sin(uT*.22); d=mat2(cs,-sn,sn,cs)*d; float k=min(uGold,1.), ry=N(d*.55+.2).r*.55+N(d*1.7+.6).g*.45, ray=smoothstep(.49,.56,ry)*smoothstep(.38,.98,rr);
-    c=mix(c,clamp(c*vec3(1.10,1.0,.80)+vec3(.035,.018,0.),0.,1.),k*.75); c=mix(c,vec3(1.,.84,.36),ray*uGold*.42);
-    float f1=N(uv*vec2(ar,1.)*.62+vec2(uT*.012,-uT*.085)).r, f2=N(uv*vec2(ar,1.)*1.7+vec2(-uT*.02,-uT*.19)).g, g=rr*1.04+(f1-.5)*.50*smoothstep(.35,.75,rr)+(f2-.5)*.20+.045*(uGold-1.);
-    c=mix(c,vec3(.93,.45,.05),smoothstep(.70,.80,g)*k*.58); c=mix(c,vec3(1.,.74,.16),smoothstep(.79,.87,g)*k*.62); c=mix(c,vec3(1.,.96,.72),smoothstep(.93,1.04,g)*k*.70); c=mix(c,vec3(.30,.11,.01),smoothstep(.014,.002,abs(g-.705))*k*.55*smoothstep(.55,.75,rr)); }
+  // 咸池：圣光从画面上方洒下，四周一圈白金色柔光，最外缘是缓缓转动的日冕刻纹，准星附近留空
+  if(uGold>.01){ float k=min(uGold,1.), bo=max(uGold-1.,0.); c=mix(c,clamp(c*vec3(1.05,1.03,.98)+vec3(.022,.020,.012),0.,1.),k*.85);
+    vec2 sp=vec2((uv.x-.5)*ar,1.32-uv.y); float sa=atan(sp.x,sp.y), sh=N(vec2(sa*.62+uT*.006,.31)).r*.62+N(vec2(sa*1.9-uT*.011,.73)).g*.38; float sf=smoothstep(.50,.60,sh)*smoothstep(.22,1.05,uv.y)*smoothstep(.10,.46,rr); c=mix(c,vec3(1.,.95,.74),sf*k*(.36+.14*bo));
+    float g=rr+(N(uv*vec2(ar,1.)*.7+vec2(0.,-uT*.03)).r-.5)*.16+.05*bo; c=mix(c,vec3(1.,.80,.33),smoothstep(.66,1.00,g)*k*.46); c=mix(c,vec3(1.,.975,.86),smoothstep(.86,1.12,g)*k*.72);
+    float an=atan(cc.y,cc.x)/6.2831853+uT*.006, t1=fract(an*48.)-.5, i1=mod(floor(an*48.),4.), ln=i1<.5?.115:.055, rs=(rr-.905)/ln, tk=step(0.,rs)*smoothstep(.03,.0,abs(t1)-.30*(1.-rs))*step(rs,1.); float ri=smoothstep(.0050,.0015,abs(rr-.892))+smoothstep(.0035,.0010,abs(rr-.876)); c=mix(c,vec3(.93,.62,.10),clamp(tk*.9+ri,0.,1.)*k*.62); }
   if(uInk>.01){ float b=N(uv*vec2(ar,1.)*.42+.31).r*.65+e2*.35; float t=smoothstep(1.-uInk*.62,1.-uInk*.62+.035,b+rr*.22); c=mix(c,vec3(.05,.055,.075),t*.96); }
   // 阵亡：褪成纯水墨
   if(uDead>.001){ float g=lu(c); g=mix(g,smoothstep(.18,.72,g+(e2-.5)*.2),.75); vec3 bw=mix(vec3(.07,.075,.09),vec3(.95,.915,.83),g); float red=smoothstep(.12,.30,c.r-max(c.g,c.b)); bw=mix(bw,vec3(.80,.15,.08),red*.9); c=mix(c,bw,uDead); }

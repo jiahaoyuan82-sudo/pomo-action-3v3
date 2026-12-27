@@ -33,7 +33,7 @@ function touchInit() {
   $('lay-open').onclick = () => TC.openEdit(); $('lay-ok').onclick = () => TC.closeEdit(); $('lay-reset').onclick = () => { CFG.lay = null; TC.apply(); };
   setInterval(() => { if ($('settings').hidden) return; const G = GYRO; $('gy-dot').style.transform = `translate(${clamp(G.dx * 90, -44, 44).toFixed(1)}px,${clamp(G.dy * 60, -9, 9).toFixed(1)}px)`; G.dx *= .93; G.dy *= .93; }, 33);
   const tb = t => { const e = t.target && t.target.closest && t.target.closest('#touch button,.skill,#stick'); return e ? e.id : ''; };
-  const on = { 't-fire': () => INPUT.fire = 1, 't-fire2': () => INPUT.fire = 1, 't-ads': () => { INPUT.ads ^= 1; buzz(8); }, 't-jump': () => INPUT.j = 1, 't-r': () => INPUT.r = 1, 't-m': () => INPUT.sl = 3, 't-p': () => pause(), sk0: () => INPUT.q = 1, sk1: () => INPUT.e = 1 };
+  const on = { 't-fire': () => INPUT.fire = 1, 't-fire2': () => INPUT.fire = 1, 't-ads': () => { INPUT.ads ^= 1; buzz(8); }, 't-jump': () => INPUT.j = INPUT.jh = 1, 't-r': () => INPUT.r = 1, 't-m': () => INPUT.sl = 3, 't-p': () => pause(), sk0: () => INPUT.q = 1, sk1: () => INPUT.e = 1 };
   const stick = t => { const R = 52 * TC.s; let dx = (t.clientX - sx) / R, dy = (t.clientY - sy) / R; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } if (l < .12) dx = dy = 0; INPUT.jx = dx; INPUT.jz = dy; nub.style.transform = `translate(${dx * R * .8}px,${dy * R * .8}px)`; st.classList.toggle('run', dy < -.92); };
   B.addEventListener('touchstart', e => {
     if (TC.edit) { for (const t of e.changedTouches) { const id = tb(t); if (id) { e.preventDefault(); const r = $(id).getBoundingClientRect(); T.set(t.identifier, { r: 'drag', id, ox: r.left + r.width / 2 - t.clientX, oy: r.top + r.height / 2 - t.clientY }); } } return; }
@@ -43,7 +43,7 @@ function touchInit() {
   B.addEventListener('touchmove', e => {
     if (TC.edit || M.state === 'play') { if (e.cancelable) e.preventDefault(); } for (const t of e.changedTouches) { const o = T.get(t.identifier); if (!o) continue; if (o.r === 'drag') { CFG.lay = CFG.lay || {}; CFG.lay[o.id] = [(t.clientX + o.ox) / innerWidth, (t.clientY + o.oy) / innerHeight]; TC.apply(); } else if (o.r === 'move') stick(t); else if (o.r === 'look') { lookT(t.clientX - o.x, t.clientY - o.y); o.x = t.clientX; o.y = t.clientY; } }
   }, { passive: false });
-  const end = e => { for (const t of e.changedTouches) { const o = T.get(t.identifier); T.delete(t.identifier); if (!o) continue; if (o.id && $(o.id)) $(o.id).classList.remove('dn'); if (o.r === 'move') { mid = null; INPUT.jx = INPUT.jz = 0; nub.style.transform = st.style.transform = ''; st.classList.remove('dn', 'run'); } if ((o.id === 't-fire' || o.id === 't-fire2') && ![...T.values()].some(q => q.id === 't-fire' || q.id === 't-fire2')) INPUT.fire = 0; } }; B.addEventListener('touchend', end); B.addEventListener('touchcancel', end);
+  const end = e => { for (const t of e.changedTouches) { const o = T.get(t.identifier); T.delete(t.identifier); if (!o) continue; if (o.id && $(o.id)) $(o.id).classList.remove('dn'); if (o.id === 't-jump') INPUT.jh = 0; if (o.r === 'move') { mid = null; INPUT.jx = INPUT.jz = 0; nub.style.transform = st.style.transform = ''; st.classList.remove('dn', 'run'); } if ((o.id === 't-fire' || o.id === 't-fire2') && ![...T.values()].some(q => q.id === 't-fire' || q.id === 't-fire2')) INPUT.fire = 0; } }; B.addEventListener('touchend', end); B.addEventListener('touchcancel', end);
 }
 // 辅助瞄准：准心靠近敌人时放慢转动，并在玩家操作时轻轻带一点；自动开火不会打断隐身，狙击只在开镜后触发
 function touchAim(dt = .016) {
